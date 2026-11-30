@@ -134,6 +134,20 @@ textarea{width:100%;height:130px;resize:vertical;padding:8px;border:1px solid va
 .card.art .cb span{display:none}
 }
 .card.art:hover img,.card.art:focus-visible img,.card.art.pick img{opacity:0}
+/* Search on Home: results (.hit) are solid and lie above the faded covers, which ignore the mouse while there is text in the search bar.
+   Pointing at a result brings it to the front (.fwd) with its pills; no black strip and no floating cover. */
+.card.dim{pointer-events:none}
+.card.hit{z-index:calc(var(--i) + 21)}
+.card.hit.fwd,.card.hit:focus-visible{z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.card.art.hit img{opacity:1!important}
+.card.art.hit .ct,.card.art.hit .cb{visibility:hidden!important}
+.card.art.hit.fwd .ct,.card.art.hit:focus-visible .ct,.card.art.hit.fwd .cb,.card.art.hit:focus-visible .cb,.card.art.hit.fwd .ct span,.card.art.hit:focus-visible .ct span{visibility:visible!important}
+.card.art.hit .ct{padding:10px 10px 0;align-items:flex-start}
+.card.art.hit .ct span{flex:0 1 auto;min-width:0;width:fit-content;padding:6px 12px;border-radius:17px;background:#d5d9b8;color:#111;font-weight:500;letter-spacing:-.01em;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+.card.art.hit .ct span:last-child{flex:none}
+.card.art.hit .cb{padding:0 10px 10px}
+.card.art.hit .cb strong{font-size:15px}
+.card.art.hit .cb span{display:none}
 .ct{display:flex;justify-content:space-between;gap:10px;padding:12px 12px 0;font-size:13px;font-weight:500;line-height:1.1}
 .ct span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cb{display:flex;flex-direction:column;gap:3px;padding:0 12px 12px;font-size:12px}
@@ -757,6 +771,7 @@ document.getElementById("prev").onclick=function(){keyPress(this);rail.scrollBy(
 document.getElementById("next").onclick=function(){keyPress(this);rail.scrollBy({left:rail.clientWidth*.6,behavior:"smooth"})};
 var rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 document.getElementById("surprise").onclick=function(){keyPress(this);
+  if(q.value){q.value="";srchRun()}
   var c=cards[Math.floor(Math.random()*cards.length)];
   document.querySelectorAll(".pick").forEach(function(x){x.classList.remove("pick")});
   c.closest(".col").scrollIntoView({behavior:rm?"auto":"smooth",inline:"center",block:"nearest"});
@@ -769,6 +784,7 @@ document.getElementById("surprise").onclick=function(){keyPress(this);
 var peek=document.createElement("div"),peekFor=null;
 peek.className="peek";peek.setAttribute("aria-hidden","true");document.body.appendChild(peek);
 function showPeek(c){
+  if(c.classList.contains("hit"))return;   /* a search result is already fully visible */
   var r=c.getBoundingClientRect(),s=Math.round(r.width*1.15),x=r.left+Math.round(r.width*.3);
   x=Math.max(8,Math.min(x,innerWidth-s-8));
   var y=Math.max(8,Math.min(r.top,innerHeight-s-8));
@@ -2714,10 +2730,64 @@ document.addEventListener("click",function(e){
   var m=e.target.closest("[data-msg]");if(m)say(m.dataset.msg);
 });
 var q=document.getElementById("q");
-q.addEventListener("input",function(){
-  var v=q.value.trim().toLowerCase();
-  rail.querySelectorAll(".card").forEach(function(c){c.classList.toggle("dim",!!v&&c.dataset.q.indexOf(v)<0)});   /* copies in the loop too */
-});
+/* Home search: looks through title, artist and genre (anywhere in the words), and through year, label, subgenres,
+   songs and collaborators (from the start of a word). Several words that aren't found as a phrase must each be found.
+   srchHit gives 2 for a title, artist or genre match, 1 for any other match, 0 for none. */
+var SRCH={t:0,ix:{}};
+function srchNorm(s){return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g," ")}
+function srchIndex(c){
+  var k=slug(c.dataset.go);
+  if(!SRCH.ix[k]){
+    var a=ALB[k]||{},x=X[k]||{},w=[a.year,x.release,x.label];
+    (function add(v){if(typeof v==="string")w.push(v);else if(v&&typeof v==="object")Object.keys(v).forEach(function(n){add(v[n])})})(x.genres);
+    (x.tracks||[]).forEach(function(t){w.push(t[0])});
+    (x.collabs||[]).forEach(function(d){w.push(d[0])});
+    SRCH.ix[k]={main:srchNorm(c.dataset.q),more:" "+srchNorm(w.filter(Boolean).join(" | ")).replace(/[("'\-\/&.]/g," ")};
+  }
+  return SRCH.ix[k];
+}
+function srchHit(c,v){
+  var i=srchIndex(c),m=v.replace(/[("'\-\/&.]/g," ").trim();
+  if(i.main.indexOf(v)>-1)return 2;
+  if(m&&i.more.indexOf(" "+m)>-1)return 1;
+  var ws=v.split(" ");if(ws.length<2)return 0;
+  var all=ws.every(function(w){var n=w.replace(/[("'\-\/&.]/g," ").trim();return !n||i.main.indexOf(w)>-1||i.more.indexOf(" "+n)>-1});
+  return all?(ws.every(function(w){return i.main.indexOf(w)>-1})?2:1):0;
+}
+/* Results out of view: the columns slide to the nearest one (title, artist and genre matches go first) */
+function srchSlide(){
+  var hits=[].slice.call(rail.querySelectorAll(".card.hit")),best=Math.max.apply(null,hits.map(function(c){return +c.dataset.rank}));
+  var rr=rail.getBoundingClientRect(),mid=rr.left+rr.width/2,d=null;
+  hits.filter(function(c){return +c.dataset.rank===best}).forEach(function(c){
+    var r=c.getBoundingClientRect(),o=r.left>=rr.left&&r.right<=rr.right?0:r.left+r.width/2-mid;
+    if(d===null||Math.abs(o)<Math.abs(d))d=o;
+  });
+  if(d)rail.scrollTo({left:rail.scrollLeft+d,behavior:rm?"auto":"smooth"});
+}
+function srchRun(){
+  var v=srchNorm(q.value).trim();
+  hidePeek();
+  rail.querySelectorAll(".card").forEach(function(c){   /* copies in the loop too */
+    var h=v?srchHit(c,v):0;
+    c.dataset.rank=h;c.classList.toggle("dim",!!v&&!h);c.classList.toggle("hit",!!h);
+    if(!h)c.classList.remove("fwd");
+    if(!c.closest(".clone"))c.tabIndex=v&&!h?-1:0;
+  });
+  clearTimeout(SRCH.t);if(v)SRCH.t=setTimeout(function(){if(cur.view==="home")srchSlide()},350);
+}
+q.addEventListener("input",srchRun);
+/* The result under the cursor comes forward. It is picked from where the covers lie in the column (the lowest one starting above
+   the cursor), so a cover that came forward never blocks the way to the ones it lies over. */
+function srchPoint(e){
+  if(!q.value.trim())return;
+  var st=e.target.closest(".stack"),on=null;
+  if(st)st.querySelectorAll(".card.hit").forEach(function(c){var r=c.getBoundingClientRect();if(e.clientY>=r.top&&e.clientY<r.bottom&&e.clientX>=r.left&&e.clientX<r.right)on=c});
+  rail.querySelectorAll(".card.fwd").forEach(function(c){if(c!==on)c.classList.remove("fwd")});
+  if(on)on.classList.add("fwd");
+}
+rail.addEventListener("mousemove",srchPoint);
+rail.addEventListener("mouseover",srchPoint);
+rail.addEventListener("mouseleave",function(){rail.querySelectorAll(".card.fwd").forEach(function(c){c.classList.remove("fwd")})});
 q.addEventListener("keydown",function(e){
   if(e.key!=="Enter")return;
   var v=q.value.trim().toLowerCase();if(!v)return;
