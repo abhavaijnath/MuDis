@@ -94,7 +94,7 @@ textarea{width:100%;height:130px;resize:vertical;padding:8px;border:1px solid va
 .gname:hover{text-decoration:underline;text-underline-offset:4px}
 .stack{--strip:38px;position:relative;height:calc(var(--strip)*(var(--n) - 1) + var(--w))}
 .card{position:absolute;left:0;top:calc(var(--i)*var(--strip));z-index:calc(var(--i) + 1);width:100%;max-width:100%;aspect-ratio:1;padding:0;border:0;display:flex;flex-direction:column;justify-content:space-between;text-align:left;box-shadow:0 -1px 0 rgba(0,0,0,.14);transition:transform .25s ease,box-shadow .25s ease,opacity .3s}
-/* Hover: the strip turns black (title and year stay on it) and the full cover (.peek) opens to its right, a little bigger than the column */
+/* Hover: the strip turns black (the title stays on it in white) and the full cover (.peek) opens to its right, a little bigger than the column */
 .card:hover,.card:focus-visible,.card.pick{background:#111!important;color:#f3f3f1!important}
 .peek{position:fixed;left:0;top:0;z-index:70;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;pointer-events:none;opacity:0;box-shadow:0 16px 40px rgba(0,0,0,.35);transition:opacity .18s ease}
 .peek.on{opacity:1}
@@ -104,14 +104,32 @@ textarea{width:100%;height:130px;resize:vertical;padding:8px;border:1px solid va
 .peek .cb{padding:0 14px 14px}
 .peek .cb strong{font-size:24px}
 .peek.art{color:#f3f3f1!important}
-.peek.art::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(0,0,0,.45),transparent 28%,transparent 62%,rgba(0,0,0,.55))}
+/* Olive pills: every piece of album information that sits on a cover gets its own pill. Covers on Home stay clean until they are hovered. */
+.peek .ct span,.peek .cb strong,.cover.art>span,.cover.art strong,.cover.art small,.card.art .cb strong{display:block;width:fit-content;max-width:100%;margin:0;padding:6px 12px;border-radius:17px;background:#d5d9b8;color:#111;font-weight:500;letter-spacing:-.01em;line-height:1.15;opacity:1;overflow-wrap:anywhere}
+.peek .ct{padding:10px 10px 0;align-items:flex-start}
+.peek .ct span{flex:0 1 auto;min-width:0;white-space:normal!important;font-size:12px}
+.peek .ct span:last-child{flex:none}
+.peek .cb{padding:0 10px 10px}
+.peek .cb strong{font-size:15px}
 .card.dim{opacity:.16}
 .card{overflow:hidden}
 .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .2s}
 .card .ct,.card .cb{position:relative;z-index:1}
 .card.art{color:#f3f3f1!important}
-.card.art::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.25) 38px,transparent 30%,transparent 62%,rgba(0,0,0,.55));transition:opacity .2s}
-.card.art:hover img,.card.art:focus-visible img,.card.art.pick img,.card.art:hover::before,.card.art:focus-visible::before,.card.art.pick::before{opacity:0}
+.card.art .ct,.card.art .cb{visibility:hidden}
+.card.art .ct{font-size:12px}
+.card.art:hover .ct,.card.art:focus-visible .ct,.card.art.pick .ct,.card.art:hover .cb,.card.art:focus-visible .cb,.card.art.pick .cb{visibility:visible}
+.card.art .ct span:last-child{visibility:hidden}
+.card.art .cb strong{font-size:13px}
+/* Touch screens cannot hover, so there the pills are always on */
+@media (hover:none){
+.card.art .ct,.card.art .cb,.card.art .ct span:last-child{visibility:visible}
+.card.art .ct{padding:6px 8px 0}
+.card.art .ct span{padding:5px 10px;border-radius:14px;background:#d5d9b8;color:#111;font-weight:500;line-height:1.2}
+.card.art .cb{padding:0 8px 10px}
+.card.art .cb span{display:none}
+}
+.card.art:hover img,.card.art:focus-visible img,.card.art.pick img{opacity:0}
 .ct{display:flex;justify-content:space-between;gap:10px;padding:12px 12px 0;font-size:13px;font-weight:500;line-height:1.1}
 .ct span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cb{display:flex;flex-direction:column;gap:3px;padding:0 12px 12px;font-size:12px}
@@ -162,7 +180,9 @@ h2.sec{margin:72px 0 22px;font-weight:500;font-size:clamp(28px,3.4vw,40px);lette
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cover>span,.cover>div{position:relative;z-index:1}
 .cover.art{color:#f3f3f1!important}
-.cover.art::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(0,0,0,.45),transparent 28%,transparent 62%,rgba(0,0,0,.55))}
+.cover.art>span{align-self:flex-end;font-size:12px}
+.cover.art strong{font-size:14px}
+.cover.art small{margin-top:4px;font-size:12px}
 .acover{position:relative;overflow:hidden}
 .artists{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .artist{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 8px;border:0;background:none;text-align:center;min-width:0}
