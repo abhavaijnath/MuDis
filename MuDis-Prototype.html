@@ -189,7 +189,7 @@ h2.sec{margin:72px 0 22px;font-weight:500;font-size:clamp(28px,3.4vw,40px);lette
 .cover.art small{margin-top:4px;font-size:12px}
 .acover{position:relative;overflow:hidden}
 .artists{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.artist{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 8px;border:0;background:none;text-align:center;min-width:0}
+.artist{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px 8px 14px 0;border:0;background:none;text-align:left;min-width:0}
 .artist:hover b{text-decoration:underline;text-underline-offset:4px}
 .av{width:130px;height:156px;fill:#c3c3c1;stroke:var(--fg);stroke-width:1}
 .artist b{max-width:min(156px,100%);font-size:18px;font-weight:500;letter-spacing:-.02em}
@@ -218,6 +218,15 @@ h2.sec{margin:72px 0 22px;font-weight:500;font-size:clamp(28px,3.4vw,40px);lette
 .tag:hover{background:var(--fg);color:var(--bg)}
 .acols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:48px}
 .acols h2.sec,.abot h2.sec{margin:56px 0 18px}
+/* Album page: the mascot spins at the left, standing just above "More in ...", in the empty space under the Label door.
+   .amasc takes only the space that is left over, so it never moves anything; no real gap, no mascot.
+   The picture is 320px tall, and smaller only where the gap is shorter. Its own empty edges (2.5% left, 11.5% bottom, 5.5% top)
+   are cancelled out here, so the mascot itself lines up with the heading and stands 24px above it. */
+.acmain{display:flex;flex-direction:column}
+.amasc{flex:1 1 0;min-height:0;container-type:size;position:relative;pointer-events:none}
+.amasc img{display:none;position:absolute;left:0;bottom:0;height:min(320px,(100cqh + 16px)/.83);width:auto;max-width:none;transform:translate(-2.5%,calc(11.5% + 32px))}
+@media (max-width:900px){.acmain>.amasc{display:none}}
+@container (min-height:40px){.amasc img{display:block}}
 /* Album page, Track-list layout: title + artist, then cover left and numbered track list right */
 .ahd{margin-top:34px}
 .aspread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:22px}
@@ -368,10 +377,16 @@ html:not([data-view="home"]) .lr-open{display:none}
 .lr-sleeve strong{font-size:15px;font-weight:500;line-height:1.1}
 .lr-sleeve small{font-size:12px;margin-top:3px}
 .lr-tag{position:absolute;left:10px;top:10px;z-index:1;padding:5px 9px;border-radius:99px;background:#fff;color:#111;font-size:12px;line-height:1;white-space:nowrap}
-/* Orange pill (opens the album page) with the artist and genre links under it, for the album in the middle of the wheel; placed by render() */
+/* Orange key (opens the album page) with the artist and genre links under it, for the album in the middle of the wheel; placed by render() */
 .lr-info{position:absolute;left:0;top:0;z-index:25;display:flex;flex-direction:column;align-items:flex-start;width:max-content}
-.lr-title{padding:12px 16px;border:0;border-radius:24px;background:#f07a1e;color:#111;font-size:16px;font-weight:500;line-height:1.2;text-align:center;max-width:100%;overflow-wrap:break-word}
-.lr-title:hover{background:#f7a35c}
+/* The key grows with its title: the corners of the orange key photo keep their size, only its middle stretches (border-image); the plain orange behind it hides hairline seams between the pieces */
+.lr-title{position:relative;isolation:isolate;min-width:104px;max-width:100%;padding:11px 19px 21px;border:0;background:none;color:#111;font-size:16px;font-weight:500;line-height:1.2;text-align:center;overflow-wrap:break-word;filter:drop-shadow(0 4px 5px rgba(0,0,0,.28)) drop-shadow(0 1px 1px rgba(0,0,0,.25));transition:filter .08s}
+.lr-title::before,.lr-title::after{content:"";position:absolute;inset:0;z-index:-1;border:solid transparent;border-width:12px 15px 18px;border-image:url("assets/buttons/key-orange-long-up.png") 48 60 72 60 fill stretch;background:linear-gradient(#e8702f,#e8702f) center/calc(100% - 8px) calc(100% - 8px) no-repeat border-box}
+.lr-title::after{border-image-source:url("assets/buttons/key-orange-long-down.png");visibility:hidden}
+.lr-title:active::before,.lr-title.press::before{visibility:hidden}
+.lr-title:active::after,.lr-title.press::after{visibility:visible}
+.lr-title:active,.lr-title.press{padding-top:12px;padding-bottom:20px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28)) drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.lr-title:focus-visible{outline:2px solid #f3f3f1;outline-offset:3px;border-radius:12px}
 .lr-link{margin:8px 0 0 16px;padding:0;border:0;background:none;color:#f3f3f1;font-size:14px;line-height:1.25;text-align:left;text-decoration:underline;text-underline-offset:3px;max-width:calc(100% - 16px);text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .lr-link+.lr-link{margin-top:4px}
 .lr-link:hover{color:#f7a35c}
@@ -409,11 +424,15 @@ html:not([data-view="home"]) .lr-open{display:none}
 .lr-art{position:absolute;border-radius:50%;overflow:hidden;transform:translate(-50%,-50%);left:50%;top:50%}
 .lr-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lr-hole{position:absolute;left:50%;top:50%;border-radius:50%;background:#f3f3f1;transform:translate(-50%,-50%);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
-/* Start / Stop: real buttons over the two knobs in the image, with their names printed on the knob */
-.lr-ctl{position:absolute;z-index:19;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#f07a1e;mix-blend-mode:multiply;color:#111;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1;transform:translate(-50%,-50%);transition:transform .12s,background .12s,box-shadow .12s}
+/* Start / Stop: real buttons over the two knobs in the image, with their names printed on the knob (10px: the one exception to the 12px minimum) */
+.lr-ctl{position:absolute;z-index:19;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#f07a1e;mix-blend-mode:multiply;color:#111;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1;transform:translate(-50%,-50%);transition:transform .12s,background .12s,box-shadow .12s}
 .lr-ctl:active,.lr-ctl.press{transform:translate(-50%,-50%) scale(.93);background:#d8661a;box-shadow:inset 0 2px 5px rgba(0,0,0,.35)}
 .lr-ctl[aria-pressed="true"]{box-shadow:inset 0 1px 4px rgba(0,0,0,.3)}
 .lr-ctl:focus-visible{outline:2px solid #111;outline-offset:3px}
+/* Where the knobs get too small for the words (phones), a play and a stop icon replace them */
+.lr-ctl{container-type:size}
+.lr-ctl svg{display:none;width:46%;height:46%}
+@container (max-width:37px){.lr-ctl span{display:none}.lr-ctl svg{display:block}}
 .lr-now,.lr-time{position:relative;z-index:20;margin:0;font-size:13px;text-align:center}
 .lr-now{margin-top:10px;color:#fff}
 .lr-time{margin-top:4px;opacity:.7;font-variant-numeric:tabular-nums}
@@ -507,8 +526,8 @@ html:not([data-view="home"]) .lr-open{display:none}
           <img class="lr-tt" src="assets/listening-room/turntable-cutout.png" alt="">
           <div class="lr-rec" id="lrRec"><div class="lr-disc" id="lrDisc"><img id="lrVinyl" src="assets/listening-room/placeholder-vinyl-image.png" alt=""><span class="lr-art" id="lrArt"></span><span class="lr-hole" id="lrHole"></span></div></div>
           <img class="lr-arm" id="lrArm" src="assets/listening-room/players-arm-cutout.png" alt="">
-          <button class="lr-ctl" id="lrStart" type="button" aria-label="Start the record" aria-pressed="false">Start</button>
-          <button class="lr-ctl" id="lrStop" type="button" aria-label="Stop the record">Stop</button>
+          <button class="lr-ctl" id="lrStart" type="button" aria-label="Start the record" aria-pressed="false"><span>Start</span><svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2.4 .8v8.4L9.4 5z"/></svg></button>
+          <button class="lr-ctl" id="lrStop" type="button" aria-label="Stop the record"><span>Stop</span><svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M1.5 1.5h7v7h-7z"/></svg></button>
         </div>
       </div>
       <p class="lr-now" id="lrNow" aria-live="polite"></p>
@@ -2126,9 +2145,9 @@ function albumHTML(a){
     h='<div class="ahd"><h1 class="atitle">'+esc(a.title)+'</h1><p class="aby">'+artistLink(a.artist)+'</p></div>';
     h+='<div class="aspread">'+coverDiv(a,x)+'<div class="trk"><h2>Track-list</h2><ol class="tl2">'+x.tracks.map(function(t,i){return '<li><button type="button" data-go="'+k+'/'+(i+1)+'" aria-label="Open song '+(i+1)+', '+esc(t[0])+', '+esc(t[1])+'"><span class="n">'+(i+1)+'.</span><span><span class="tt">'+esc(t[0])+'.</span> '+esc(t[1])+'</span></button></li>'}).join("")+'</ol>'+(x.trackNote?'<p class="note">'+esc(x.trackNote)+'</p>':'')+'</div></div>';
     h+='<div class="adetail"><p class="kicker">'+esc(a.kind)+' · '+esc(x.release)+' · '+esc(x.label)+'</p></div>';
-    h+='<div class="acols"><div>';
+    h+='<div class="acols"><div class="acmain"><div>';
     h+='<h2 class="sec">About this album</h2><div class="prose">'+x.making.map(function(p){return '<p>'+esc(p)+'</p>'}).join("")+'<p>'+esc(x.rec)+'</p><p>'+esc(x.reception)+'</p></div>'+(LB[slug(x.label)]?'<div class="dl">'+goDoor({t:x.label,s:"Label",go:x.label})+'</div>':doors([[x.label,"Label"]],false,"The page for this label is not built yet.","Deeper"));
-    h+='</div><aside>';
+    h+='</div><div class="amasc" aria-hidden="true"><img src="assets/listening-room/mascot-spin-large'+(rm?"-still.png":".webp")+'" alt=""></div></div><aside>';
     h+=genreTree(x.genres);
     h+='<h2 class="sec">Artist</h2>'+artistDoor(a.artist,"Behind the album");
     if(x.collabs.length)h+='<h2 class="sec">Collaborations</h2>'+x.collabs.map(function(d){var c=collabOf(k,d[0]);return c?'<div class="dl">'+goDoor({t:d[0],s:d[1],go:c})+'</div>':doors([d],false,"Collaboration pages are not built yet.","Deeper")}).join("");
@@ -3043,7 +3062,7 @@ function stopPlayback(){if(LRA.el)LRA.el.pause();if(LRA.sm)LRA.sm.want=false}
       var isMid=i===mid;
       s.el.classList.toggle("mid",isMid);s.el.tabIndex=isMid?0:-1;
     });
-    /* title pill, artist and genre: to the right of the middle sleeve (clear of its slide forward), or under it on narrow screens */
+    /* title key, artist and genre: to the right of the middle sleeve (clear of its slide forward), or under it on narrow screens */
     if(!info||!n)return;
     var k=sl[mid].k,al=ALB[k],room=sw+24-12-(Sz+8+24+12);
     if(infoK!==k){
