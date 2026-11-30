@@ -33,6 +33,10 @@ html:not([data-view="home"]) .top{max-width:1180px;margin:0 auto}
 .ib{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--fg);border-radius:50%;background:none;transition:background .2s,color .2s}
 .ib:hover{background:var(--fg);color:var(--bg)}
 html[data-view="home"] .navb,html:not([data-view="home"]) .search{display:none}
+/* "Back to room": on every page while the visit that started in the Listening Room lasts */
+.navb{flex-wrap:wrap}
+html:not([data-room]) #roomBtn{display:none}
+
 .brand{text-align:center;min-width:0}
 .brand a{display:block;text-decoration:none;font-weight:500;line-height:.9}
 html[data-view="home"] .brand a{font-size:clamp(56px,8.5vw,124px);letter-spacing:-.05em}
@@ -339,7 +343,9 @@ html.intro .col.clone{visibility:hidden}
 .lr-open .tk .tkd{position:absolute;left:0;top:0;visibility:hidden}
 .lr-open:hover .tk .tku,.lr-open:active .tk .tku,.lr-open.press .tk .tku{visibility:hidden}
 .lr-open:hover .tk .tkd,.lr-open:active .tk .tkd,.lr-open.press .tk .tkd{visibility:visible}
-.lr-open:active .tk,.lr-open.press .tk{transform:translateY(1px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.25)) drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+/* Hover: the whole ticket, with its text and mascot, grows 5px wider (260 to 265) */
+.lr-open:hover .tk{transform:scale(calc(265/260))}
+.lr-open:active .tk,.lr-open.press .tk{transform:translateY(1px) scale(calc(265/260));filter:drop-shadow(0 2px 3px rgba(0,0,0,.25)) drop-shadow(0 1px 1px rgba(0,0,0,.2))}
 .lr-open .tk-txt{position:absolute;left:18.5%;top:50%;transform:translateY(-50%);text-align:left;line-height:.92;font-weight:700;letter-spacing:-.03em;text-transform:uppercase;color:#111;pointer-events:none}
 .lr-open .tk-txt span{display:block;font-size:16px}
 .lr-open .tk-txt span+span{font-size:29px;letter-spacing:-.04em}
@@ -353,7 +359,7 @@ html:not([data-view="home"]) .lr-open{display:none}
 .lr-close{position:absolute;right:20px;top:16px;z-index:30}
 /* Sleeve wheel: sleeves sit on a curve that bends away to the left. The one in the middle is full size and fully opaque;
    the further a sleeve is from the middle, the smaller and fainter it gets. Positions are set from JS as transforms. */
-.lr-stack{position:relative;min-height:0;--s:clamp(150px,min(38vh,24vw),300px);outline:0}
+.lr-stack{position:relative;min-height:0;--s:min(clamp(150px,min(38vh,24vw),300px),var(--fit,999px));outline:0}
 .lr-sleeve{position:absolute;left:0;top:0;width:var(--s);height:var(--s);display:flex;flex-direction:column;justify-content:flex-end;padding:12px;border:0;overflow:hidden;text-align:left;box-shadow:0 10px 26px rgba(0,0,0,.28);transform-origin:50% 50%;will-change:transform,opacity}
 .lr-sleeve img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lr-sleeve.mid{box-shadow:0 16px 34px rgba(0,0,0,.32)}
@@ -362,9 +368,34 @@ html:not([data-view="home"]) .lr-open{display:none}
 .lr-sleeve strong{font-size:15px;font-weight:500;line-height:1.1}
 .lr-sleeve small{font-size:12px;margin-top:3px}
 .lr-tag{position:absolute;left:10px;top:10px;z-index:1;padding:5px 9px;border-radius:99px;background:#fff;color:#111;font-size:12px;line-height:1;white-space:nowrap}
+/* Orange pill (opens the album page) with the artist and genre links under it, for the album in the middle of the wheel; placed by render() */
+.lr-info{position:absolute;left:0;top:0;z-index:25;display:flex;flex-direction:column;align-items:flex-start;width:max-content}
+.lr-title{padding:12px 16px;border:0;border-radius:24px;background:#f07a1e;color:#111;font-size:16px;font-weight:500;line-height:1.2;text-align:center;max-width:100%;overflow-wrap:break-word}
+.lr-title:hover{background:#f7a35c}
+.lr-link{margin:8px 0 0 16px;padding:0;border:0;background:none;color:#f3f3f1;font-size:14px;line-height:1.25;text-align:left;text-decoration:underline;text-underline-offset:3px;max-width:calc(100% - 16px);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.lr-link+.lr-link{margin-top:4px}
+.lr-link:hover{color:#f7a35c}
+.lr-link:disabled{color:#f3f3f1;text-decoration:none;cursor:default}
+/* Volume bar to the right of the turntable (lies flat under it on narrow screens). --v is the volume, 0 to 1; the knob carries the album's cover. */
+.lr-vol{--t:40px;position:absolute;left:calc(100% - 22px);top:15%;width:var(--t);height:60%;z-index:26;border-radius:99px;background:#644c3b;box-shadow:0 0 0 1px #fff;cursor:pointer;touch-action:none;user-select:none}
+.lr-vol[hidden]{display:none}
+.lr-vfill{position:absolute;left:0;right:0;bottom:0;height:calc(var(--t)/2 + (100% - var(--t))*var(--v));background:#ff6f00;border-radius:0 0 99px 99px}
+.lr-vknob{position:absolute;left:0;bottom:calc((100% - var(--t))*var(--v));width:var(--t);height:var(--t);border-radius:50%;background:#111;box-shadow:0 0 0 1px #111;overflow:hidden;cursor:grab}
+.lr-vol.drag .lr-vknob{cursor:grabbing}
+.lr-vknob img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.lr-vknob::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#f3f3f1}
+/* the speaker under the bar mutes and unmutes */
+.lr-mute{position:absolute;left:calc(100% - 22px);top:calc(75% + 8px);z-index:26;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:#ff6f00}
+.lr-mute svg{display:block;flex:none}
+.lr-mute:hover{color:#f7a35c}
+.lr-mute:focus-visible{outline:2px solid #f3f3f1;outline-offset:1px}
+.lr-mute[hidden]{display:none}
+.lr-mute .mx,.lr-mute[aria-pressed="true"] .wv{display:none}
+.lr-mute[aria-pressed="true"] .mx{display:inline}
+.lr-vol:focus-visible{outline:2px solid #f3f3f1;outline-offset:4px}
 .lr-right{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0}
 /* The player: as big as the screen height allows (the info lines and the Album of the day button take ~92px under it) */
-.lr-stage{position:relative;flex:none;width:min(calc(100vw - 32px - 80px - 24px - 220px),calc((100vh - 32px - 40px - 92px) * 760 / 595));aspect-ratio:760/595}
+.lr-stage{position:relative;flex:none;width:min(calc(100vw - 32px - 80px - 24px - 300px),calc((100vh - 32px - 40px - 92px) * 760 / 595));aspect-ratio:760/595}
 .lr-frame{position:absolute}
 .lr-tt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
 /* room background: the green tiles (assets/listening-room/room-tiles.jpg), with light text; the turntable is a cut-out with its own soft shadow, so it keeps its cream colour on any background */
@@ -393,9 +424,15 @@ html:not([data-view="home"]) .lr-open{display:none}
 .lr-pick{position:absolute;left:0;bottom:0;z-index:25;margin:0;font-size:13px;color:var(--fg)}
 .lr-pick[hidden]{display:none}
 @media (max-width:760px){
-  .lr-panel{inset:10px;grid-template-columns:1fr;grid-template-rows:170px 1fr;padding:56px 18px 20px}
+  .lr-panel{inset:10px;grid-template-columns:1fr;grid-template-rows:240px 1fr;padding:56px 18px 20px}
   .lr-stack{--s:120px}
-  .lr-stage{width:100%}
+  .lr-stage{width:100%;margin-bottom:62px}
+  .lr-stage:has(.lr-vol[hidden]){margin-bottom:0}
+  .lr-vol{--t:34px;left:8%;top:calc(100% + 14px);width:70%;height:var(--t)}
+  .lr-vfill{right:auto;top:0;height:auto;width:calc(var(--t)/2 + (100% - var(--t))*var(--v));border-radius:99px 0 0 99px}
+  .lr-vknob{bottom:0;left:calc((100% - var(--t))*var(--v))}
+  .lr-mute{left:calc(78% + 8px);top:calc(100% + 11px)}
+
 }
 @media (max-width:900px){:root{--gut:18px}.top{grid-template-columns:1fr 1fr}.brand{grid-column:1/-1;grid-row:2}.bar{flex-wrap:wrap}.grid,.artists{grid-template-columns:repeat(2,1fr)}.hist{min-width:900px}}
 /* ================= DOORWAYS (soft, neumorphic) =================
@@ -426,6 +463,7 @@ html:not([data-view="home"]) .lr-open{display:none}
     <nav class="navb" aria-label="Page navigation">
       <button class="key hk" id="backBtn" type="button" aria-label="Back to the previous page" title="Back"><img class="ku" src="assets/buttons/key-back-up.png" alt=""><img class="kd" src="assets/buttons/key-back-down.png" alt=""><span class="kc"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8H2.5M7 3.5L2.5 8 7 12.5"/></svg></span></button>
       <button class="key hk" id="homeBtn" type="button" aria-label="Home, all genres" title="Home"><img class="ku" src="assets/buttons/key-home-up.png" alt=""><img class="kd" src="assets/buttons/key-home-down.png" alt=""><span class="kc"><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5L8 2.5l5.5 5M4 6.5v7h8v-7"/></svg></span></button>
+      <button class="key kl" id="roomBtn" type="button" title="Back to the Listening Room"><img class="ku" src="assets/buttons/key-long-up.png" alt=""><img class="kd" src="assets/buttons/key-long-down.png" alt=""><span class="kc">Back to room</span></button>
     </nav>
   </div>
   <div class="brand"><a href="#home" id="brandLink">MuDis</a><span class="ptype" id="ptype"></span><p>Pick a genre. Follow the trail down.</p></div>
@@ -463,6 +501,8 @@ html:not([data-view="home"]) .lr-open{display:none}
     <div class="lr-right">
       <p class="lr-pick" id="lrPick">Pick a sleeve to start listening.</p>
       <div class="lr-stage" id="lrStage">
+        <div class="lr-vol" id="lrVol" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100"><span class="lr-vfill"></span><span class="lr-vknob" id="lrKnob"></span></div>
+        <button class="lr-mute" id="lrMute" type="button" aria-label="Mute" aria-pressed="false" title="Mute"><svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9h5.5l7.5-6v20l-7.5-6H2.5z"/><path class="wv" d="M20 8.5c1.6 2.8 1.6 6.2 0 9M24.5 5.5c3 4.6 3 10.4 0 15"/><path class="mx" d="M20.5 9.5l7 7M27.5 9.5l-7 7"/></svg></button>
         <div class="lr-frame" id="lrFrame">
           <img class="lr-tt" src="assets/listening-room/turntable-cutout.png" alt="">
           <div class="lr-rec" id="lrRec"><div class="lr-disc" id="lrDisc"><img id="lrVinyl" src="assets/listening-room/placeholder-vinyl-image.png" alt=""><span class="lr-art" id="lrArt"></span><span class="lr-hole" id="lrHole"></span></div></div>
@@ -2965,7 +3005,7 @@ function stopPlayback(){if(LRA.el)LRA.el.pause();if(LRA.sm)LRA.sm.want=false}
   /* ---- Sleeve wheel ----
      The six sleeves sit on a looping wheel. `pos` is the wheel's position (0 = first sleeve in the middle, 1.5 = halfway
      between the 2nd and 3rd); it eases towards `target`. Every sleeve is placed with a transform from how far it is from the middle. */
-  var WH=LR_WHEEL,sl=[],n=0,pos=0,target=0,wraf=0,wlast=0,snapT=0,hov=-1,onK=null,frontK=null;
+  var WH=LR_WHEEL,sl=[],n=0,pos=0,target=0,wraf=0,wlast=0,snapT=0,hov=-1,onK=null,frontK=null,info=null,infoK=null;
   function sleeveOf(k){return stack.querySelector('[data-k="'+k+'"]')}
   function build(){
     var keys=todays();aotd=keys[0];n=keys.length;
@@ -2979,6 +3019,9 @@ function stopPlayback(){if(LRA.el)LRA.el.pause();if(LRA.sm)LRA.sm.want=false}
         (day?'<span class="lr-tag">Album of the day</span>':'')+(cv?'':'<strong>'+esc(a.title)+'</strong><small>'+esc(a.artist)+'</small>');
       stack.appendChild(b);sl.push({el:b,k:k,pull:0,lift:0});
     });
+    info=document.createElement("div");info.className="lr-info";
+    info.innerHTML='<button type="button" class="lr-title"></button><button type="button" class="lr-link"></button><button type="button" class="lr-link"></button>';
+    stack.appendChild(info);infoK=null;
     aotdBtn.hidden=!aotd;
   }
   function midIndex(){return ((Math.round(pos)%n)+n)%n}
@@ -2992,7 +3035,7 @@ function stopPlayback(){if(LRA.el)LRA.el.pause();if(LRA.sm)LRA.sm.want=false}
           along=Math.sin(th)*(narrow?sw:sh)*WH.reachY,bend=-(1-Math.cos(th))*Sz*WH.bendX,
           sc=a<=1?1-(1-WH.sideScale)*a:Math.max(.3,WH.sideScale-(a-1)*.12),
           op=a<=1?1-(1-WH.sideOpacity)*a:a<=2?WH.sideOpacity:WH.sideOpacity*Math.max(0,(2.6-a)/.6),
-          x=narrow?sw/2+along:Sz/2+8+bend,y=narrow?sh-Sz/2-8+bend:sh/2+along;
+          x=narrow?sw/2+along:Sz/2+8+bend,y=narrow?sh-84-Sz/2+bend:sh/2+along;
       s.el.style.transform="translate("+(x-Sz/2+s.pull).toFixed(1)+"px,"+(y-Sz/2+s.lift).toFixed(1)+"px) scale("+sc.toFixed(3)+")";
       s.el.style.opacity=op.toFixed(3);
       s.el.style.visibility=op<.01?"hidden":"";
@@ -3000,6 +3043,21 @@ function stopPlayback(){if(LRA.el)LRA.el.pause();if(LRA.sm)LRA.sm.want=false}
       var isMid=i===mid;
       s.el.classList.toggle("mid",isMid);s.el.tabIndex=isMid?0:-1;
     });
+    /* title pill, artist and genre: to the right of the middle sleeve (clear of its slide forward), or under it on narrow screens */
+    if(!info||!n)return;
+    var k=sl[mid].k,al=ALB[k],room=sw+24-12-(Sz+8+24+12);
+    if(infoK!==k){
+      infoK=k;
+      [[al.title,"Open the album page: "],[al.artist,"Open the artist page: "],[al.genre,"Open the genre page: "]].forEach(function(x,j){
+        var b=info.children[j];b.textContent=b.dataset.room=x[0];b.setAttribute("aria-label",x[1]+x[0]);
+        b.disabled=j===1&&!AR[slug(x[0])];   /* an artist with no page yet is plain text, not a link */
+        if(b.disabled)b.setAttribute("aria-label",x[0]);
+      });
+      if(!cur)knob();
+    }
+    info.style.maxWidth=Math.round(narrow?Math.min(sw,300):Math.max(110,Math.min(room,300)))+"px";
+    info.style.transform=narrow?"translate("+(sw/2).toFixed(1)+"px,"+(sh-100)+"px) translateX(-50%)"
+      :"translate("+(Sz+8+24+12)+"px,"+(sh/2).toFixed(1)+"px) translateY(-50%)";
   }
   /* one animation loop for the wheel turning, the playing sleeve sliding forward and the hover lift */
   function wheelFrame(t){
@@ -3028,6 +3086,7 @@ function stopPlayback(){if(LRA.el)LRA.el.pause();if(LRA.sm)LRA.sm.want=false}
   },{passive:false});
   /* Only the middle sleeve plays; clicking any other sleeve turns it to the middle */
   stack.addEventListener("click",function(e){
+    var g=e.target.closest("[data-room]");if(g){if(!g.disabled)leave(g.dataset.room);return}
     var b=e.target.closest(".lr-sleeve");if(!b)return;
     if(b.classList.contains("mid"))choose(b.dataset.k);else turnTo(+b.dataset.i);
   });
@@ -3050,7 +3109,7 @@ function stopPlayback(){if(LRA.el)LRA.el.pause();if(LRA.sm)LRA.sm.want=false}
     spinReset();
     return wait(300).then(function(){
       if(my!==run)return;
-      cur=k;listened=0;lrPrepare(k);showNow();rec.classList.add("on");
+      cur=k;listened=0;lrPrepare(k);showNow();knob();rec.classList.add("on");
       if(rm)return;
       var p=fromSleeve(k);
       return move(rec,[
@@ -3072,7 +3131,7 @@ function stopPlayback(){if(LRA.el)LRA.el.pause();if(LRA.sm)LRA.sm.want=false}
         {transform:p.inside}],1400).then(function(){rec.classList.remove("on")});
     }).then(function(){
       if(my!==run)return;
-      rec.classList.remove("on");onK=frontK=null;kick();cur=null;
+      rec.classList.remove("on");onK=frontK=null;kick();cur=null;knob();
       return wait(250);
     });
   }
@@ -3106,25 +3165,75 @@ function stopPlayback(){if(LRA.el)LRA.el.pause();if(LRA.sm)LRA.sm.want=false}
   aotdBtn.addEventListener("click",function(){if(!aotd||busy)return;turnTo(0);choose(aotd)});
 
   /* ---- Open / close ---- */
-  function open(){
+  /* Sleeves shrink a little when needed, so the title, artist and genre always fit beside them */
+  function fit(){stack.style.setProperty("--fit",innerWidth<=760?"999px":Math.max(110,stack.clientWidth-32-132)+"px")}
+  /* Volume: drag, click or arrow keys. Only the room's own audio changes. iPhones and iPads don't let a page set the volume, so the bar is hidden there. */
+  var vol=$("lrVol"),muteB=$("lrMute"),volume=.8,heard=.8;   /* heard: the last volume above zero, which unmuting goes back to */
+  function setVol(v){
+    volume=Math.max(0,Math.min(1,v));LRA.el.volume=volume;
+    vol.style.setProperty("--v",volume.toFixed(3));
+    var off=volume<.005;if(!off&&!vol.classList.contains("drag"))heard=volume;
+    muteB.setAttribute("aria-pressed",off);muteB.title=off?"Unmute":"Mute";
+    vol.setAttribute("aria-valuenow",Math.round(volume*100));vol.setAttribute("aria-valuetext",Math.round(volume*100)+"%");
+  }
+  /* the knob shows the record that's on, or the sleeve in the middle if the platter is empty */
+  function knob(){var k=cur||infoK,cv=k&&coverOf(k);$("lrKnob").innerHTML=cv?'<img src="'+esc(cv)+'" alt="">':""}
+  function volAt(e){
+    var r=vol.getBoundingClientRect(),flat=r.width>r.height,t=flat?r.height:r.width;
+    setVol(flat?(e.clientX-r.left-t/2)/(r.width-t):(r.bottom-t/2-e.clientY)/(r.height-t));
+  }
+  vol.addEventListener("pointerdown",function(e){if(e.button)return;try{vol.setPointerCapture(e.pointerId)}catch(x){}vol.classList.add("drag");volAt(e)});
+  vol.addEventListener("pointermove",function(e){if(vol.classList.contains("drag"))volAt(e)});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(function(t){vol.addEventListener(t,function(){vol.classList.remove("drag");if(volume>=.005)heard=volume})});
+  muteB.addEventListener("click",function(){setVol(volume<.005?heard:0)});
+  LRA.el.volume=.5;vol.hidden=muteB.hidden=LRA.el.volume!==.5;setVol(volume);
+
+  /* ---- Out to a page from the room, and back ----
+     `saved` keeps the room as it was left. "Back to room" shows on every page until the room is opened again or Home is reached. */
+  var saved=null,returning=false;
+  function leave(id){
+    saved={mid:sl[midIndex()].k,on:cur,ang:spin.ang,listened:listened};
+    close(true);root.dataset.room="1";go(id);
+  }
+  $("roomBtn").addEventListener("click",function(){returning=true;go("home")});
+  addEventListener("hashchange",function(){
+    close();
+    if(root.dataset.view!=="home")return;
+    var s=returning?saved:null;returning=false;saved=null;delete root.dataset.room;
+    if(s)open(s);
+  });
+  function open(s){
     if(isOpen)return;isOpen=true;
-    build();layout();cur=null;listened=0;showNow();
+    build();layout();cur=null;listened=0;
     pos=target=0;hov=-1;onK=frontK=null;   /* the album of the day starts in the middle of the wheel */
+    if(s){
+      sl.forEach(function(x,i){
+        if(x.k===s.mid)pos=target=i;
+        if(x.k===s.on){cur=onK=x.k;x.pull=24;listened=s.listened}
+      });
+      if(cur){
+        var cv=coverOf(cur);art.style.background=sleeveOf(cur).style.background;
+        art.innerHTML=cv?'<img src="'+esc(cv)+'" alt="" onerror="this.remove()">':'';
+        spin.ang=s.ang;dsk.style.transform="rotate("+spin.ang.toFixed(2)+"deg)";rec.classList.add("on");
+        if(LRA.key!==cur)lrPrepare(cur);
+      }
+    }
+    lastTrack=null;showNow();
     armTo(S.armRestAngle,false,0);
     ov.hidden=false;document.body.style.overflow="hidden";
-    render();
+    fit();render();knob();
     requestAnimationFrame(function(){ov.classList.add("on")});
     timer=setInterval(counting,250);
     (stack.querySelector(".lr-sleeve.mid")||$("lrClose")).focus();
   }
-  function close(){
+  function close(quiet){
     if(!isOpen)return;isOpen=false;run++;armRun++;busy=false;
     if(playing){playing=false;stopPlayback()}
     clearInterval(timer);clearTimeout(snapT);cancelAnimationFrame(wraf);wraf=0;
     rec.getAnimations().forEach(function(a){a.cancel()});
     spinReset();rec.classList.remove("on");cur=null;bStart.setAttribute("aria-pressed","false");
     ov.classList.remove("on");ov.hidden=true;document.body.style.overflow="";
-    opener.focus();
+    if(quiet!==true)opener.focus();
   }
   /* the ticket shows its olive "on click" picture for a moment, then the room opens */
   opener.addEventListener("click",function(){
@@ -3134,8 +3243,7 @@ function stopPlayback(){if(LRA.el)LRA.el.pause();if(LRA.sm)LRA.sm.want=false}
   /* reduced motion: the mascot stays still, facing forward */
   (function(){var m=opener.querySelector(".tk-masc");if(m&&rm)m.src="assets/listening-room/mascot-spin-still.png"})();
   $("lrClose").addEventListener("click",close);
-  addEventListener("hashchange",close);
-  addEventListener("resize",function(){if(isOpen){if(!busy)layout();render()}});
+  addEventListener("resize",function(){if(isOpen){if(!busy)layout();fit();render()}});
 
   /* Keys while open: Escape leaves, Space toggles Start/Stop, up/down arrows turn the wheel, Tab stays inside the room */
   document.addEventListener("keydown",function(e){
@@ -3150,9 +3258,13 @@ function stopPlayback(){if(LRA.el)LRA.el.pause();if(LRA.sm)LRA.sm.want=false}
       return;
     }
     if(e.key==="/"){e.stopPropagation();return}
+    if(document.activeElement===vol){
+      var kv={ArrowUp:volume+.05,ArrowRight:volume+.05,ArrowDown:volume-.05,ArrowLeft:volume-.05,Home:0,End:1}[e.key];
+      if(kv!==undefined){e.preventDefault();e.stopPropagation();setVol(kv);return}
+    }
     if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();e.stopPropagation();turnBy(e.key==="ArrowUp"?-1:1);return}
     if(e.key==="Tab"){
-      var f=[].slice.call(ov.querySelectorAll("button")).filter(function(b){return !b.hidden&&b.tabIndex>=0&&b.offsetParent!==null});
+      var f=[].slice.call(ov.querySelectorAll("button,[role=slider]")).filter(function(b){return !b.hidden&&!b.disabled&&b.tabIndex>=0&&b.offsetParent!==null});
       if(!f.length)return;var i=f.indexOf(document.activeElement);
       if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}
       else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}
