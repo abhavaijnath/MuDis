@@ -112,6 +112,14 @@ textarea{width:100%;height:130px;resize:vertical;padding:8px;border:1px solid va
 .card:hover,.card:focus-visible,.card.pick{background:#111!important;color:#f3f3f1!important}
 .peek{position:fixed;left:0;top:0;z-index:70;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;pointer-events:none;opacity:0;box-shadow:0 16px 40px rgba(0,0,0,.35);transition:opacity .18s ease}
 .peek.on{opacity:1}
+/* Surprise me: the picked album stays popped out and clickable; other albums and genre names fade and ignore the mouse until it closes */
+.peek.sp{pointer-events:auto;cursor:pointer}
+.gname{transition:opacity .3s}
+html.surp .rail .card:not(.pick),html.surp .rail .gname{opacity:.25;pointer-events:none}
+/* ...and short orange lines burst out from its edges once, like confetti */
+.confetti{position:fixed;z-index:71;pointer-events:none}
+.confetti i{position:absolute;left:50%;top:50%;width:3px;height:16px;margin:-8px 0 0 -1.5px;border-radius:2px;background:#F07A1E;animation:conf .9s ease-out both}
+@keyframes conf{0%{opacity:1;transform:rotate(var(--a)) translateY(calc(-1 * var(--r))) scaleY(.3)}35%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--r) - 44px))}}
 .peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .peek .ct,.peek .cb{position:relative;z-index:1}
 .peek .ct{padding:14px 14px 0;font-size:14px}
@@ -782,20 +790,49 @@ document.getElementById("next").onclick=function(){keyPress(this);rail.scrollBy(
 var rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 document.getElementById("surprise").onclick=function(){keyPress(this);
   if(q.value){q.value="";srchRun()}
+  surpEnd();
   var c=cards[Math.floor(Math.random()*cards.length)];
-  document.querySelectorAll(".pick").forEach(function(x){x.classList.remove("pick")});
+  surp=c;root.classList.add("surp");c.classList.add("pick");
   c.closest(".col").scrollIntoView({behavior:rm?"auto":"smooth",inline:"center",block:"nearest"});
-  c.classList.add("pick");
-  setTimeout(function(){if(c.classList.contains("pick"))showPeek(c)},rm?0:650);
-  setTimeout(function(){c.classList.remove("pick");if(peekFor===c)hidePeek()},3000);
+  /* pop it out once the columns have stopped scrolling, so it lands on the right album */
+  var last="",still=0,t0=performance.now();
+  (function wait(){
+    if(surp!==c)return;
+    var at=rail.scrollLeft+","+scrollY;
+    if(at===last){if(++still>5&&(rm||performance.now()-t0>250)){showPeek(c,true);peek.classList.add("sp");surpShown=true;confetti();return}}else{still=0;last=at}
+    requestAnimationFrame(wait);
+  })();
 };
+/* Surprise me stays popped out until: a click anywhere else (a faded album click only closes it), Surprise me again, scrolling, or Esc.
+   Clicking the popped-out album opens it. */
+var surp=null,surpShown=false;
+function surpEnd(){if(!surp)return;surp.classList.remove("pick");surp=null;surpShown=false;root.classList.remove("surp");hidePeek()}
+document.addEventListener("click",function(e){
+  if(!surp||e.target.closest("#surprise"))return;
+  if(surpShown&&peek.contains(e.target)){var g=surp.dataset.go;surpEnd();go(g);return}
+  surpEnd();
+},true);
+addEventListener("keydown",function(e){if(e.key==="Escape")surpEnd()});
+function confetti(){
+  if(rm)return;
+  var r=peek.getBoundingClientRect(),s=r.width,w=document.createElement("div");
+  w.className="confetti";w.style.cssText="left:"+r.left+"px;top:"+r.top+"px;width:"+s+"px;height:"+s+"px";
+  for(var i=0;i<18;i++){
+    /* spread round the album; each line starts just outside the square's edge in its direction */
+    var a=i*20+Math.random()*12-6,rad=a*Math.PI/180,d=(s/2)/Math.max(Math.abs(Math.sin(rad)),Math.abs(Math.cos(rad)))+10,l=document.createElement("i");
+    l.style.cssText="--a:"+a.toFixed(1)+"deg;--r:"+Math.round(d)+"px;animation-delay:"+Math.round(Math.random()*120)+"ms";
+    w.appendChild(l);
+  }
+  document.body.appendChild(w);setTimeout(function(){w.remove()},1300);
+}
 /* Cover reveal: one floating cover, ~15% bigger than a column, starting a third of the way into the hovered strip and opening to the right.
    It may overlap part of the next column but never all of it, and slides back in at the screen's right edge. */
 var peek=document.createElement("div"),peekFor=null;
 peek.className="peek";peek.setAttribute("aria-hidden","true");document.body.appendChild(peek);
-function showPeek(c){
+function showPeek(c,inPlace){
   if(c.classList.contains("hit"))return;   /* a search result is already fully visible */
-  var r=c.getBoundingClientRect(),s=Math.round(r.width*1.15),x=r.left+Math.round(r.width*.3);
+  /* inPlace (Surprise me): the full cover opens exactly over the album's own spot in its column, column-sized */
+  var r=c.getBoundingClientRect(),s=inPlace?Math.round(r.width):Math.round(r.width*1.15),x=inPlace?Math.round(r.left):r.left+Math.round(r.width*.3);
   x=Math.max(8,Math.min(x,innerWidth-s-8));
   var y=Math.max(8,Math.min(r.top,innerHeight-s-8));
   var k=slug(c.dataset.go),cv=coverOf(k),a=ALB[k];
@@ -805,13 +842,15 @@ function showPeek(c){
   peekFor=c;void peek.offsetWidth;peek.classList.add("on");
 }
 function hidePeek(){peekFor=null;peek.classList.remove("on")}
-rail.addEventListener("mouseover",function(e){var c=e.target.closest(".card");if(c&&c!==peekFor&&!root.classList.contains("intro"))showPeek(c)});
-rail.addEventListener("mouseout",function(e){var c=e.target.closest(".card");if(c&&!(e.relatedTarget&&c.contains(e.relatedTarget)))hidePeek()});
-rail.addEventListener("focusin",function(e){var c=e.target.closest(".card");if(c)showPeek(c)});
-rail.addEventListener("focusout",hidePeek);
-rail.addEventListener("scroll",function(){if(!(peekFor&&peekFor.classList.contains("pick")))hidePeek()},{passive:true});
-addEventListener("scroll",hidePeek,{passive:true});
-addEventListener("hashchange",hidePeek);
+/* While Surprise me is open, hovering and focus leave the pop-out alone; scrolling closes it (it's pinned where the album was) */
+rail.addEventListener("mouseover",function(e){var c=e.target.closest(".card");if(!surp&&c&&c!==peekFor&&!root.classList.contains("intro"))showPeek(c)});
+rail.addEventListener("mouseout",function(e){var c=e.target.closest(".card");if(!surp&&c&&!(e.relatedTarget&&c.contains(e.relatedTarget)))hidePeek()});
+rail.addEventListener("focusin",function(e){var c=e.target.closest(".card");if(!surp&&c)showPeek(c)});
+rail.addEventListener("focusout",function(){if(!surp)hidePeek()});
+function onScrollPeek(){if(surp){if(surpShown)surpEnd();return}hidePeek()}
+rail.addEventListener("scroll",onScrollPeek,{passive:true});
+addEventListener("scroll",onScrollPeek,{passive:true});
+addEventListener("hashchange",function(){surpEnd();hidePeek()});
 
 /* Genre page */
 var gp=document.getElementById("genre");
