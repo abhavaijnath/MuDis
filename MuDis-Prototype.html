@@ -45,8 +45,10 @@ html:not([data-view="home"]) .brand a{font-size:20px;letter-spacing:-.04em;paddi
 html:not([data-view="home"]) .brand p{display:none}
 .ptype{display:none;margin-top:3px;font-size:14px;font-weight:600;line-height:1.2}
 html:not([data-view="home"]) .ptype{display:block}
-.panel{position:absolute;right:max(var(--gut),env(safe-area-inset-right,0px));top:142px;width:min(310px,calc(100% - 2 * var(--gut)));padding:16px;background:var(--bg);border:1px solid var(--fg);z-index:80;display:none;font-size:13.5px;line-height:1.4}
+.panel{position:absolute;right:max(var(--gut),env(safe-area-inset-right,0px));top:142px;width:min(310px,calc(100% - 2 * var(--gut)));padding:16px;background:var(--bg);border:1px solid var(--fg);border-radius:14px;z-index:80;display:none;font-size:13.5px;line-height:1.4}
 .panel.open{display:block}
+/* Notes open at the right edge of the window, outside the centred page column (they may cover the page on narrow screens) */
+html:not([data-view="home"]) .panel{right:calc(max(var(--gut),env(safe-area-inset-right,0px)) - max(0px,(100vw - 1180px) / 2))}
 .panel h2{margin:0 0 6px;font-size:15px;font-weight:600}
 .panel p{margin:0 0 12px}
 /* Trail page (was Path Map): headline, stats, pannable/zoomable trail tree, actions. Background stays the colour of the level you opened it from. */
@@ -68,6 +70,10 @@ html:not([data-view="home"]) .ptype{display:block}
 .mn.on i{background:var(--fg)}
 .mn.cur i{box-shadow:0 0 0 5px color-mix(in srgb,var(--fg) 22%,transparent)}
 .mn.off{opacity:.55}
+/* The page you are on: a soft glow around its text */
+.mn.cur small,.mn.cur b,.mn.cur span{text-shadow:0 0 10px color-mix(in srgb,var(--fg) 45%,transparent),0 0 22px color-mix(in srgb,var(--fg) 25%,transparent)}
+/* Pages you wrote a note on: a small orange dot after the name; clicking one opens the page with Notes open */
+.mn b .nd{display:inline-block;width:9px;height:9px;margin-left:8px;border-radius:50%;background:#F07A1E;vertical-align:middle}
 .mn small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .mn b{margin-top:4px;font-size:17px;font-weight:500;letter-spacing:-.02em}
 .mn span{margin-top:3px;font-size:12.5px;opacity:.8}
@@ -87,8 +93,12 @@ html:not([data-view="home"]) .ptype{display:block}
 .macts .key.main .kc{font-weight:700}
 @media (max-width:700px){.mstats{gap:12px}.mhint{display:none}}
 textarea{width:100%;height:130px;resize:vertical;padding:8px;border:1px solid var(--fg);background:transparent;font-size:14px}
-/* "Note it": the writing area is a yellow sticky note; its border still follows the level colour */
-#notes{background:#fbe48c;color:#111}
+/* "Note it": the writing area is a light-orange sticky note; its border still follows the level colour */
+#notes{background:#f7a35c;color:#111;border-radius:10px;padding-bottom:40px;display:block}
+/* "Done" pill in the note's bottom-right corner (left of the resize grip): closes the Notes panel */
+.ntbox{position:relative}
+.ntdone{position:absolute;right:22px;bottom:12px;height:26px;padding:0 14px;border:1px solid #111;border-radius:99px;background:rgba(255,255,255,.35);color:#111;font-size:12.5px;font-weight:500;cursor:pointer;transition:background .2s,color .2s}
+.ntdone:hover,.ntdone:focus-visible{background:#111;color:#f7a35c}
 #notes::placeholder{color:#111;opacity:.55}
 .rail{flex:1;display:flex;gap:22px;align-items:flex-start;padding:30px max(var(--gut),env(safe-area-inset-right,0px)) 24px max(var(--gut),env(safe-area-inset-left,0px));overflow:auto;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
@@ -507,7 +517,7 @@ html:not([data-view="home"]) .lr-open{display:none}
   <div class="panel" id="nt">
     <h2>Notes</h2>
     <p id="ntWhere">Notes attach to the page you’re on, so they’re waiting when you come back.</p>
-    <textarea id="notes" aria-label="Your notes" placeholder="Write something you want to remember"></textarea>
+    <div class="ntbox"><textarea id="notes" aria-label="Your notes" placeholder="Write something you want to remember"></textarea><button type="button" class="ntdone" id="ntDone">Done</button></div>
   </div>
 </header>
 
@@ -2333,6 +2343,7 @@ var lab=document.getElementById("lvl"),pmTxt=document.getElementById("pmTxt"),nt
 function closeAll(){nt.classList.remove("open");nb.setAttribute("aria-expanded","false")}
 nb.onclick=function(){var was=nt.classList.contains("open");closeAll();if(!was){nt.classList.add("open");nb.setAttribute("aria-expanded","true")}};
 pb.onclick=function(){mapOpen?closeMap():openMap()};
+document.getElementById("ntDone").onclick=function(){closeAll();nb.focus()};
 /* Back arrow: the last page visited, with the trail exactly as it was there. Home button: the genre columns. */
 var hist=[],backNav=false;
 function remember(){
@@ -2396,7 +2407,8 @@ function mapHTML(){
       var d=n.side?'M'+p.x+' '+p.y+' Q'+p.x+' '+yy+' '+(p.x+34)+' '+yy+' L'+(n.x-34)+' '+yy+' Q'+n.x+' '+yy+' '+n.x+' '+n.y:'M'+p.x+' '+p.y+' C'+p.x+' '+(p.y+H*.6)+' '+n.x+' '+(n.y-H*.6)+' '+n.x+' '+n.y;
       lines+='<path class="'+(on?"on":"off")+'" d="'+d+'"/>';
     }
-    nodes+='<button type="button" class="mn '+(on?"on":"off")+(k===ck?" cur":"")+'" data-key="'+esc(k)+'" style="left:'+(n.x-6)+'px;top:'+(n.y-7)+'px"'+(k===ck?' aria-current="page"':'')+'><i></i><small>'+(n.d?pad(n.d)+' · '+VIEWN[n.page.view]+(n.side?' · Sideways':''):'Start')+'</small><b>'+esc(n.page.name)+'</b><span>'+esc(nodeSub(n.page))+'</span></button>';
+    var hn=hasNote(n.page.id);
+    nodes+='<button type="button" class="mn '+(on?"on":"off")+(k===ck?" cur":"")+'" data-key="'+esc(k)+'"'+(hn?' data-note="1" title="You wrote a note here"':'')+' style="left:'+(n.x-6)+'px;top:'+(n.y-7)+'px"'+(k===ck?' aria-current="page"':'')+'><i></i><small>'+(n.d?pad(n.d)+' · '+VIEWN[n.page.view]+(n.side?' · Sideways':''):'Start')+'</small><b>'+esc(n.page.name)+(hn?'<em class="nd" aria-label="has a note" role="img"></em>':'')+'</b><span>'+esc(nodeSub(n.page))+'</span></button>';
   });
   var lvl=trail.length-1;
   return '<p class="mkick">Trail · so far</p><h1 class="mhead">'+headline()+'</h1>'
@@ -2432,7 +2444,7 @@ function mapWire(){
     if(moved){moved=false;return}
     var z=e.target.closest("[data-z]");
     if(z){({out:function(){mapZoom(1/1.25)},in:function(){mapZoom(1.25)},fit:mapFit,you:mapYou})[z.dataset.z]();return}
-    var n=e.target.closest(".mn");if(n)openNode(n.dataset.key);
+    var n=e.target.closest(".mn");if(n){notesNext=!!n.dataset.note;openNode(n.dataset.key)}
   });
   v.addEventListener("wheel",function(e){
     if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();
@@ -2465,6 +2477,8 @@ function shareMap(){
 }
 function startOver(){T={};tOrder=0;seen={};sideways=0;trail=[];tkeys=[];hist=[];say("Trail cleared. Pick a genre to start again.");go("home")}
 function noteKey(){return "mudis-notes:"+cur.id}
+function hasNote(id){try{return !!(localStorage.getItem("mudis-notes:"+id)||"").trim()}catch(e){return false}}
+var notesNext=false;
 function route(){
   var s=decodeURIComponent(location.hash.slice(1)),g=names.filter(function(n){return slug(n)===s})[0];
   var m=s.match(/^(.+)\/(\d+)$/),sx=m&&X[m[1]],tn=m?+m[2]:0;
@@ -2495,6 +2509,7 @@ function route(){
   document.getElementById("ntWhere").textContent="Notes attach to the page you’re on ("+page.name+"), so they’re waiting when you come back.";
   nts.value="";try{nts.value=localStorage.getItem(noteKey())||""}catch(e){}
   closeAll();window.scrollTo(0,0);if(page.view==="home")prog();
+  if(notesNext){notesNext=false;nt.classList.add("open");nb.setAttribute("aria-expanded","true")}
 }
 /* ---- Apple Music previews for the mini player (settings: PREVIEW_COUNTRY, PREVIEW_IDS) ----
    First Play on an album: find the album in Apple's catalogue, then fetch its track list with each track's 30-second preview.
