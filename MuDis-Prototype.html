@@ -115,11 +115,11 @@ textarea{width:100%;height:130px;resize:vertical;padding:8px;border:1px solid va
 /* Surprise me: the picked album stays popped out and clickable; other albums and genre names fade and ignore the mouse until it closes */
 .peek.sp{pointer-events:auto;cursor:pointer}
 .gname{transition:opacity .3s}
-html.surp .rail .card:not(.pick),html.surp .rail .gname{opacity:.25;pointer-events:none}
+html.surp .rail .card:not(.pick),html.surp .rail .gname{opacity:.15;pointer-events:none}
 /* ...and short orange lines burst out from its edges once, like confetti */
 .confetti{position:fixed;z-index:71;pointer-events:none}
-.confetti i{position:absolute;left:50%;top:50%;width:3px;height:16px;margin:-8px 0 0 -1.5px;border-radius:2px;background:#F07A1E;animation:conf .9s ease-out both}
-@keyframes conf{0%{opacity:1;transform:rotate(var(--a)) translateY(calc(-1 * var(--r))) scaleY(.3)}35%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--r) - 44px))}}
+.confetti i{position:absolute;left:50%;top:50%;width:6px;height:var(--h);margin:calc(var(--h) / -2) 0 0 -3px;border-radius:3px;background:#F07A1E;animation:conf 1.8s cubic-bezier(.15,.7,.3,1) both}
+@keyframes conf{0%{opacity:1;transform:rotate(var(--a)) translateY(calc(-1 * var(--r))) scaleY(.3)}60%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--r) - var(--f)))}}
 .peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .peek .ct,.peek .cb{position:relative;z-index:1}
 .peek .ct{padding:14px 14px 0;font-size:14px}
@@ -817,13 +817,13 @@ function confetti(){
   if(rm)return;
   var r=peek.getBoundingClientRect(),s=r.width,w=document.createElement("div");
   w.className="confetti";w.style.cssText="left:"+r.left+"px;top:"+r.top+"px;width:"+s+"px;height:"+s+"px";
-  for(var i=0;i<18;i++){
+  for(var i=0;i<32;i++){
     /* spread round the album; each line starts just outside the square's edge in its direction */
-    var a=i*20+Math.random()*12-6,rad=a*Math.PI/180,d=(s/2)/Math.max(Math.abs(Math.sin(rad)),Math.abs(Math.cos(rad)))+10,l=document.createElement("i");
-    l.style.cssText="--a:"+a.toFixed(1)+"deg;--r:"+Math.round(d)+"px;animation-delay:"+Math.round(Math.random()*120)+"ms";
+    var a=i*11.25+Math.random()*8-4,rad=a*Math.PI/180,d=(s/2)/Math.max(Math.abs(Math.sin(rad)),Math.abs(Math.cos(rad)))+18,l=document.createElement("i");
+    l.style.cssText="--a:"+a.toFixed(1)+"deg;--r:"+Math.round(d)+"px;--h:"+Math.round(18+Math.random()*18)+"px;--f:"+Math.round(60+Math.random()*80)+"px;animation-delay:"+Math.round(Math.random()*150)+"ms";
     w.appendChild(l);
   }
-  document.body.appendChild(w);setTimeout(function(){w.remove()},1300);
+  document.body.appendChild(w);setTimeout(function(){w.remove()},2100);
 }
 /* Cover reveal: one floating cover, ~15% bigger than a column, starting a third of the way into the hovered strip and opening to the right.
    It may overlap part of the next column but never all of it, and slides back in at the screen's right edge. */
