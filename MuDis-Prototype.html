@@ -456,15 +456,12 @@ html:not([data-view="home"]) .lr-open{display:none}
 .lr-art{position:absolute;border-radius:50%;overflow:hidden;transform:translate(-50%,-50%);left:50%;top:50%}
 .lr-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lr-hole{position:absolute;left:50%;top:50%;border-radius:50%;background:#f3f3f1;transform:translate(-50%,-50%);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
-/* Start / Stop: real buttons over the two knobs in the image, with their names printed on the knob (10px: the one exception to the 12px minimum) */
-.lr-ctl{position:absolute;z-index:19;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#f07a1e;mix-blend-mode:multiply;color:#111;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1;transform:translate(-50%,-50%);transition:transform .12s,background .12s,box-shadow .12s}
+/* Start / Stop: real buttons over the two knobs in the image, with a play and a stop icon on them at every screen size */
+.lr-ctl{position:absolute;z-index:19;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#f07a1e;mix-blend-mode:multiply;color:#111;transform:translate(-50%,-50%);transition:transform .12s,background .12s,box-shadow .12s}
 .lr-ctl:active,.lr-ctl.press{transform:translate(-50%,-50%) scale(.93);background:#d8661a;box-shadow:inset 0 2px 5px rgba(0,0,0,.35)}
 .lr-ctl[aria-pressed="true"]{box-shadow:inset 0 1px 4px rgba(0,0,0,.3)}
 .lr-ctl:focus-visible{outline:2px solid #111;outline-offset:3px}
-/* Where the knobs get too small for the words (phones), a play and a stop icon replace them */
-.lr-ctl{container-type:size}
-.lr-ctl svg{display:none;width:46%;height:46%}
-@container (max-width:37px){.lr-ctl span{display:none}.lr-ctl svg{display:block}}
+.lr-ctl svg{display:block;width:46%;height:46%}
 .lr-now,.lr-time{position:relative;z-index:20;margin:0;font-size:13px;text-align:center}
 .lr-now{margin-top:10px;color:#fff}
 .lr-time{margin-top:4px;opacity:.7;font-variant-numeric:tabular-nums}
@@ -558,8 +555,8 @@ html:not([data-view="home"]) .lr-open{display:none}
           <img class="lr-tt" src="assets/listening-room/turntable-cutout.png" alt="">
           <div class="lr-rec" id="lrRec"><div class="lr-disc" id="lrDisc"><img id="lrVinyl" src="assets/listening-room/placeholder-vinyl-image.png" alt=""><span class="lr-art" id="lrArt"></span><span class="lr-hole" id="lrHole"></span></div></div>
           <img class="lr-arm" id="lrArm" src="assets/listening-room/players-arm-cutout.png" alt="">
-          <button class="lr-ctl" id="lrStart" type="button" aria-label="Start the record" aria-pressed="false"><span>Start</span><svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2.4 .8v8.4L9.4 5z"/></svg></button>
-          <button class="lr-ctl" id="lrStop" type="button" aria-label="Stop the record"><span>Stop</span><svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M1.5 1.5h7v7h-7z"/></svg></button>
+          <button class="lr-ctl" id="lrStart" type="button" aria-label="Start the record" aria-pressed="false"><svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2.4 .8v8.4L9.4 5z"/></svg></button>
+          <button class="lr-ctl" id="lrStop" type="button" aria-label="Stop the record"><svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M1.5 1.5h7v7h-7z"/></svg></button>
         </div>
       </div>
       <p class="lr-now" id="lrNow" aria-live="polite"></p>
@@ -3069,7 +3066,7 @@ function stopPlayback(){if(LRA.el)LRA.el.pause();if(LRA.sm)LRA.sm.want=false}
     arm.style.width=pct(k*100);
     arm.style.left=pct((px-k*a.px)/W*100);arm.style.top=pct((py-k*a.py)/H*100);
     arm.style.transformOrigin=pct(a.px/W*100)+" "+pct(a.py/H*100);
-    /* buttons over the two knobs; their text sits on the knob */
+    /* buttons over the two knobs; their icon sits on the knob */
     [[bStart,S.startX,S.startY],[bStop,S.stopX,S.stopY]].forEach(function(b){
       b[0].style.left=pct(b[1]);b[0].style.top=pct(b[2]);
       b[0].style.width=pct(S.buttonSize);b[0].style.height=pct(S.buttonSize*W/H);
@@ -3173,12 +3170,14 @@ function stopPlayback(){if(LRA.el)LRA.el.pause();if(LRA.sm)LRA.sm.want=false}
   function render(){
     var narrow=innerWidth<=760,Sz=stack.querySelector(".lr-sleeve")?stack.querySelector(".lr-sleeve").offsetWidth:200,
         sw=stack.clientWidth,sh=stack.clientHeight,mid=midIndex();
+    /* narrow screens: the title key and links hang under the middle sleeve; if they would reach the turntable, everything moves up by what is missing */
+    var up=narrow&&info?Math.max(0,Math.min(54,stack.getBoundingClientRect().top+sh-74+info.offsetHeight+8-$("lrStage").getBoundingClientRect().top)):0;
     sl.forEach(function(s,i){
       var p=offset(i,pos),a=Math.abs(p),th=Math.max(-1.55,Math.min(1.55,p*WH.spacing)),
           along=Math.sin(th)*(narrow?sw:sh)*WH.reachY,bend=-(1-Math.cos(th))*Sz*WH.bendX,
           sc=a<=1?1-(1-WH.sideScale)*a:Math.max(.3,WH.sideScale-(a-1)*.12),
           op=a<=1?1-(1-WH.sideOpacity)*a:a<=2?WH.sideOpacity:WH.sideOpacity*Math.max(0,(2.6-a)/.6),
-          x=narrow?sw/2+along:Sz/2+8+bend,y=narrow?sh-84-Sz/2+bend:sh/2+along;
+          x=narrow?sw/2+along:Sz/2+8+bend,y=narrow?sh-84-up-Sz/2+bend:sh/2+along;
       s.el.style.transform="translate("+(x-Sz/2+s.pull).toFixed(1)+"px,"+(y-Sz/2+s.lift).toFixed(1)+"px) scale("+sc.toFixed(3)+")";
       s.el.style.opacity=op.toFixed(3);
       s.el.style.visibility=op<.01?"hidden":"";
@@ -3197,9 +3196,11 @@ function stopPlayback(){if(LRA.el)LRA.el.pause();if(LRA.sm)LRA.sm.want=false}
         if(b.disabled)b.setAttribute("aria-label",x[0]);
       });
       if(!cur)knob();
+      info.style.maxWidth=Math.round(narrow?Math.min(sw,300):Math.max(110,Math.min(room,300)))+"px";
+      if(narrow){render();return}   /* place everything again now that the new title's height is known */
     }
     info.style.maxWidth=Math.round(narrow?Math.min(sw,300):Math.max(110,Math.min(room,300)))+"px";
-    info.style.transform=narrow?"translate("+(sw/2).toFixed(1)+"px,"+(sh-100)+"px) translateX(-50%)"
+    info.style.transform=narrow?"translate("+(sw/2).toFixed(1)+"px,"+(sh-74-up).toFixed(1)+"px) translateX(-50%)"   /* the middle sleeve ends at sh-84-up: 10px gap */
       :"translate("+(Sz+8+24+12)+"px,"+(sh/2).toFixed(1)+"px) translateY(-50%)";
   }
   /* one animation loop for the wheel turning, the playing sleeve sliding forward and the hover lift */
