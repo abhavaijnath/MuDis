@@ -1,4 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preload" as="image" href="assets/Intro-assets/mudis-logo-landing-page-sleeve.png">
+<link rel="preload" as="image" href="assets/Intro-assets/mudis-logo-for-landing-page-disc.png">
 <title>MuDis Prototype</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -40,6 +42,10 @@ html:not([data-room]) #roomBtn{display:none}
 .brand{text-align:center;min-width:0}
 .brand a{display:block;text-decoration:none;font-weight:500;line-height:.9}
 html[data-view="home"] .brand a{font-size:clamp(56px,8.5vw,124px);letter-spacing:-.05em}
+/* Handwritten logo (one line): the picture has empty space around the lettering, so it is zoomed and shifted to show only the lettering. On Home it replaces the typed name; inner pages keep the type. */
+.hw{display:block;aspect-ratio:874/364;background:url("assets/Intro-assets/mudis-logo-landing-page-sleeve.png") 48.5% 37.3%/123.6% auto no-repeat}
+.brand .hw{width:2.5em;margin:0 auto;filter:invert(1)}   /* white, so the blend below turns it black on the page and white over the record */
+html[data-view="home"] .brand .bt,html:not([data-view="home"]) .brand .hw{display:none}
 html:not([data-view="home"]) .brand a{font-size:20px;letter-spacing:-.04em;padding-top:2px}
 .brand p{margin:10px 0 0;font-size:13px;opacity:.7}
 html:not([data-view="home"]) .brand p{display:none}
@@ -86,7 +92,20 @@ html:not([data-view="home"]) .panel{right:calc(max(var(--gut),env(safe-area-inse
 .mzoom hr{width:1px;height:20px;margin:0 4px;border:0;background:var(--fg);opacity:.4}
 .mfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase}
 .mfoot span:first-child{opacity:.75}
-.macts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:44px 0 70px}
+/* Trail page: "Your notes", every saved note (newest first) as light-orange sticky notes like the one it was written on */
+.mnotes{margin:0 0 70px}
+.mnotes h2{margin:0 0 16px;font-size:22px;font-weight:500;letter-spacing:-.02em}
+.mnotes h2 span{margin-left:8px;font-weight:400;opacity:.7}
+.mnotes>p{margin:0;font-size:14px}
+.mnotes ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:16px;margin:0;padding:0;list-style:none}
+.mnotes li{display:grid}
+.mnote{display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:150px;padding:14px 16px;border:1px solid var(--fg);border-radius:10px;background:#f7a35c;color:#111;text-align:left;line-height:1.35;cursor:pointer}
+.mnote small{font-size:12px}
+.mnote b{margin-top:8px;font-size:17px;font-weight:500;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
+.mnote .mnt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:8px 0 14px;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.mnote .mnd{margin-top:auto;white-space:pre-line}
+.mnote:hover b,.mnote:focus-visible b{text-decoration:underline;text-underline-offset:3px}
+.macts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:44px 0 56px}
 /* Trail page actions: long keyboard keys (64px so the labels fit); "Share map" is the main action, shown in bold */
 .macts .key{height:64px}
 .macts .key .kc{font-size:13px;letter-spacing:.06em;text-transform:uppercase}
@@ -99,6 +118,8 @@ textarea{width:100%;height:130px;resize:vertical;padding:8px;border:1px solid va
 .ntbox{position:relative}
 .ntdone{position:absolute;right:22px;bottom:12px;height:26px;padding:0 14px;border:1px solid #111;border-radius:99px;background:rgba(255,255,255,.35);color:#111;font-size:12.5px;font-weight:500;cursor:pointer;transition:background .2s,color .2s}
 .ntdone:hover,.ntdone:focus-visible{background:#111;color:#f7a35c}
+.panel .ntdate{margin:10px 0 0;white-space:pre-line;font-size:12px;opacity:.8}
+.ntdate:empty{display:none}
 #notes::placeholder{color:#111;opacity:.55}
 .rail{flex:1;display:flex;gap:22px;align-items:flex-start;padding:30px max(var(--gut),env(safe-area-inset-right,0px)) 24px max(var(--gut),env(safe-area-inset-left,0px));overflow:auto;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
@@ -283,10 +304,11 @@ html.intro .sleeve{display:flex}
 .sleeve span{opacity:0;transform:translateY(12px);transition:opacity .8s ease,transform .8s ease}
 .sleeve.on span{opacity:1;transform:none}
 .sleeve .sw{font-weight:400;letter-spacing:-.03em}
-.sleeve .sm{font-weight:500;letter-spacing:-.05em}
+.sleeve .sm{width:65%;margin-top:3.5%}
 .dwrap{position:absolute;left:0;top:0;border-radius:50%;box-shadow:0 30px 52px -16px rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.16)}
 .rec{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:#0c0c0c url("assets/Intro-assets/Vinyl_reference_jpeg.jpg") center/109% no-repeat}
-.rec span{color:#111;font-weight:500;letter-spacing:-.04em;line-height:1;text-align:center;display:grid;place-items:center;width:35%;aspect-ratio:1;border-radius:50%;background:#c7cbac}
+/* the label carries the two-line handwritten logo; size and position centre the lettering inside the circle */
+.rec span{width:35%;aspect-ratio:1;border-radius:50%;background:#c7cbac url("assets/Intro-assets/mudis-logo-for-landing-page-disc.png") 73% 79%/92% no-repeat}
 /* Text that can sit over the black record on Home flips to white there */
 html[data-view="home"] :is(.brand a,.brand p,.gname,.credit){color:#fff;mix-blend-mode:difference}
 html:not(.intro) :is(.search,.lr-open,.right,.brand a,.brand p,.gname,.bar){transition:opacity .9s ease}
@@ -514,7 +536,7 @@ html:not([data-view="home"]) .lr-open{display:none}
       <button class="key kl" id="roomBtn" type="button" title="Back to the Listening Room"><img class="ku" src="assets/buttons/key-long-up.png" alt=""><img class="kd" src="assets/buttons/key-long-down.png" alt=""><span class="kc">Back to room</span></button>
     </nav>
   </div>
-  <div class="brand"><a href="#home" id="brandLink">MuDis</a><span class="ptype" id="ptype"></span><p>Pick a genre. Follow the trail down.</p></div>
+  <div class="brand"><a href="#home" id="brandLink" aria-label="MuDis, home"><span class="bt">MuDis</span><span class="hw" aria-hidden="true"></span></a><span class="ptype" id="ptype"></span><p>Pick a genre. Follow the trail down.</p></div>
   <div class="right">
     <button class="key kl" id="pmBtn" type="button" aria-expanded="false" aria-controls="map"><img class="ku" src="assets/buttons/key-long-up.png" alt=""><img class="kd" src="assets/buttons/key-long-down.png" alt=""><img class="od" src="assets/buttons/key-orange-long-down.png" alt=""><span class="kc"><span id="pmTxt">Trail</span><span id="lvl">L 00</span></span></button>
     <button class="key kl" id="ntBtn" type="button" aria-expanded="false" aria-controls="nt"><img class="ku" src="assets/buttons/key-long-up.png" alt=""><img class="kd" src="assets/buttons/key-long-down.png" alt=""><span class="kc"><span>Note it</span></span></button>
@@ -523,6 +545,7 @@ html:not([data-view="home"]) .lr-open{display:none}
     <h2>Notes</h2>
     <p id="ntWhere">Notes attach to the page you’re on, so they’re waiting when you come back.</p>
     <div class="ntbox"><textarea id="notes" aria-label="Your notes" placeholder="Write something you want to remember"></textarea><button type="button" class="ntdone" id="ntDone">Done</button></div>
+    <p class="ntdate" id="ntDate"></p>
   </div>
 </header>
 
@@ -532,7 +555,7 @@ html:not([data-view="home"]) .lr-open{display:none}
     <div class="arrows"><button class="key" type="button" id="prev" aria-label="Previous genres"><img class="ku" src="assets/buttons/key-prev-up.png" alt=""><img class="kd" src="assets/buttons/key-prev-down.png" alt=""></button><button class="key" type="button" id="next" aria-label="Next genres"><img class="ku" src="assets/buttons/key-next-up.png" alt=""><img class="kd" src="assets/buttons/key-next-down.png" alt=""></button></div>
     <button class="key kl" type="button" id="surprise" aria-label="Surprise me"><img class="ku" src="assets/buttons/key-orange-long-up.png" alt=""><img class="kd" src="assets/buttons/key-orange-long-down.png" alt=""><span class="kc">surprise me</span></button>
   </div>
-  <span class="credit">Cover art from Spotify. Text from Wikipedia, CC BY-SA 4.0.</span>
+  <span class="credit">Cover art and artist images from various internet sources. Text from Wikipedia, CC BY-SA 4.0.</span>
 </footer>
 
 <div class="wrap" id="genre" hidden></div>
@@ -566,7 +589,7 @@ html:not([data-view="home"]) .lr-open{display:none}
     </div>
   </div>
 </div>
-<div class="disc" id="disc" aria-hidden="true"><div class="dworld" id="dworld"><div class="dwrap" id="dwrap"><div class="rec" id="rec"><span id="lbl">Mu<br>Dis</span></div></div><div class="sleeve" id="sleeve"><span class="sw" id="sw">Welcome to</span><span class="sm" id="sm">MuDis</span></div></div></div>
+<div class="disc" id="disc" aria-hidden="true"><div class="dworld" id="dworld"><div class="dwrap" id="dwrap"><div class="rec" id="rec"><span id="lbl"></span></div></div><div class="sleeve" id="sleeve"><span class="sw" id="sw">Welcome to</span><span class="sm hw" id="sm"></span></div></div></div>
 
 <script>
 /* ================= LISTENING ROOM: ALIGNMENT SETTINGS (nudge these) =================
@@ -663,7 +686,7 @@ albums:["Album|1968|Switched-On Bach|Wendy Carlos","Album|1977|Trans-Europe Expr
 artists:["Kraftwerk|German group who built pop music from machines, starting in the 1970s.","Giorgio Moroder|Italian producer who put the synthesizer at the centre of disco.","Aphex Twin|British producer whose ambient and IDM records shaped the 1990s.","Daft Punk|French duo who took house music to the world’s biggest stages."],
 related:["Industrial","Krautrock","Hip-Hop","Dub"],
 hist:'<svg class="hist" viewBox="0 0 1100 700" role="img" aria-label="Timeline of electronic music from the 1950s to today"><path id="route" d="M40 90 L980 90 C1090 90 1090 330 980 330 L120 330 C10 330 10 570 120 570 L1050 570"/><line x1="140" y1="76" x2="140" y2="104"/><line x1="580" y1="76" x2="580" y2="104"/><line x1="820" y1="316" x2="820" y2="344"/><line x1="330" y1="316" x2="330" y2="344"/><line x1="300" y1="556" x2="300" y2="584"/><line x1="760" y1="556" x2="760" y2="584"/><g><text class="y" x="140" y="146">1950s–60s</text><text class="t" x="140" y="170">Tape and early synths</text><text class="d" x="140" y="192">Musique concrète in Paris;</text><text class="d" x="140" y="212">Carlos plays Bach on a Moog, 1968.</text></g><g><text class="y" x="580" y="146">1970s</text><text class="t" x="580" y="170">Machines make pop</text><text class="d" x="580" y="192">Kraftwerk go fully electronic;</text><text class="d" x="580" y="212">Moroder’s ‘I Feel Love’ in 1977.</text></g><g><text class="y" x="820" y="386">1980s</text><text class="t" x="820" y="410">Synth-pop and drum machines</text><text class="d" x="820" y="432">The Roland TR-808 arrives in 1980</text><text class="d" x="820" y="452">and synths take over the charts.</text></g><g><text class="y" x="330" y="386">Mid-1980s</text><text class="t" x="330" y="410">Techno and house</text><text class="d" x="330" y="432">Detroit and Chicago clubs create</text><text class="d" x="330" y="452">new dance music from machines.</text></g><g><text class="y" x="300" y="626">1990s</text><text class="t" x="300" y="650">Rave, IDM and ambient</text><text class="d" x="300" y="672">Rave goes global; Aphex Twin and</text><text class="d" x="300" y="692">Warp Records define IDM.</text></g><g><text class="y" x="760" y="626">2000s to now</text><text class="t" x="760" y="650">Laptops and EDM</text><text class="d" x="760" y="672">Anyone can produce on a laptop;</text><text class="d" x="760" y="692">EDM festivals fill stadiums.</text></g></svg>',
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Electronic_music">Wikipedia: Electronic music</a>, available under CC BY-SA 4.0. Cover art from Spotify.',
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Electronic_music">Wikipedia: Electronic music</a>, available under CC BY-SA 4.0. Cover art from various internet sources.',
 histSub:"Follow the line from the first tape experiments to today."
 };
 /* Metal genre page. Facts from Wikipedia: Heavy metal music. */
@@ -674,7 +697,7 @@ albums:["Album|1970|Paranoid|Black Sabbath","Album|1982|The Number of the Beast|
 artists:["Black Sabbath|Birmingham band whose 1970 debut is widely accepted as the first heavy metal album.","Judas Priest|British band who dropped the blues in the mid-1970s and made metal a genre of its own.","Iron Maiden|Leading band of the new wave of British heavy metal around 1980.","Metallica|Thrash pioneers whose Master of Puppets was the style’s first platinum record."],
 related:["Rock","Hard rock","Blues rock","Psychedelic rock"],
 hist:'<svg class="hist" viewBox="0 0 1100 700" role="img" aria-label="Timeline of heavy metal from the 1950s to today"><path id="route" d="M40 90 L980 90 C1090 90 1090 330 980 330 L120 330 C10 330 10 570 120 570 L1050 570"/><line x1="140" y1="76" x2="140" y2="104"/><line x1="580" y1="76" x2="580" y2="104"/><line x1="820" y1="316" x2="820" y2="344"/><line x1="330" y1="316" x2="330" y2="344"/><line x1="300" y1="556" x2="300" y2="584"/><line x1="760" y1="556" x2="760" y2="584"/><g><text class="y" x="140" y="146">1950s–60s</text><text class="t" x="140" y="170">The blues gets loud</text><text class="d" x="140" y="192">Distorted Memphis blues guitar, then</text><text class="d" x="140" y="212">the Kinks, Cream and Hendrix.</text></g><g><text class="y" x="580" y="146">1968–70</text><text class="t" x="580" y="170">The first metal bands</text><text class="d" x="580" y="192">Led Zeppelin, Black Sabbath and Deep</text><text class="d" x="580" y="212">Purple form; Sabbath’s debut lands.</text></g><g><text class="y" x="820" y="386">Mid-1970s</text><text class="t" x="820" y="410">Metal drops the blues</text><text class="d" x="820" y="432">Judas Priest’s cleaner, faster</text><text class="d" x="820" y="452">twin-guitar sound sets the mould.</text></g><g><text class="y" x="330" y="386">Late 1970s–80s</text><text class="t" x="330" y="410">NWOBHM and glam</text><text class="d" x="330" y="432">Iron Maiden and Saxon speed it up;</text><text class="d" x="330" y="452">glam metal takes over MTV.</text></g><g><text class="y" x="300" y="626">1980s</text><text class="t" x="300" y="650">Thrash and the underground</text><text class="d" x="300" y="672">Metallica, Slayer, Megadeth, Anthrax;</text><text class="d" x="300" y="692">death and black metal follow.</text></g><g><text class="y" x="760" y="626">1990s to now</text><text class="t" x="760" y="650">Groove, nu metal and beyond</text><text class="d" x="760" y="672">Pantera, Korn and Slipknot, then</text><text class="d" x="760" y="692">metalcore and djent.</text></g></svg>',
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Heavy_metal_music">Wikipedia: Heavy metal music</a>, available under CC BY-SA 4.0. Cover art from Spotify.',
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Heavy_metal_music">Wikipedia: Heavy metal music</a>, available under CC BY-SA 4.0. Cover art from various internet sources.',
 histSub:"Follow the line from loud blues guitar to today’s metal."
 };
 /* Jazz genre page. Facts from Wikipedia: Jazz. */
@@ -685,7 +708,7 @@ albums:["Album|1958|Blue Train|John Coltrane","Album|1959|Kind of Blue|Miles Dav
 artists:["Louis Armstrong|New Orleans trumpeter whose solos moved jazz from group playing toward the soloist.","Duke Ellington|Bandleader who called his music American music and led one of jazz’s most popular orchestras.","Charlie Parker|Saxophonist at the heart of bebop, which turned jazz into music for listening.","Miles Davis|Trumpeter who introduced modal jazz with Kind of Blue, then led jazz into fusion."],
 related:["Blues","Rock","Hip-hop","Funk"],
 hist:'<svg class="hist" viewBox="0 0 1100 700" role="img" aria-label="Timeline of jazz from the late 1800s to today"><path id="route" d="M40 90 L980 90 C1090 90 1090 330 980 330 L120 330 C10 330 10 570 120 570 L1050 570"/><line x1="140" y1="76" x2="140" y2="104"/><line x1="580" y1="76" x2="580" y2="104"/><line x1="820" y1="316" x2="820" y2="344"/><line x1="330" y1="316" x2="330" y2="344"/><line x1="300" y1="556" x2="300" y2="584"/><line x1="760" y1="556" x2="760" y2="584"/><g><text class="y" x="140" y="146">1890s–1910s</text><text class="t" x="140" y="170">Born in New Orleans</text><text class="d" x="140" y="192">Blues, ragtime and brass bands mix;</text><text class="d" x="140" y="212">New Orleans jazz takes off.</text></g><g><text class="y" x="580" y="146">1920s</text><text class="t" x="580" y="170">The Jazz Age</text><text class="d" x="580" y="192">Speakeasies swing through Prohibition;</text><text class="d" x="580" y="212">Louis Armstrong puts soloists first.</text></g><g><text class="y" x="820" y="386">1930s</text><text class="t" x="820" y="410">Swing and big bands</text><text class="d" x="820" y="432">Ellington, Basie and Goodman</text><text class="d" x="820" y="452">lead the great dance orchestras.</text></g><g><text class="y" x="330" y="386">1940s</text><text class="t" x="330" y="410">Bebop</text><text class="d" x="330" y="432">Parker and Gillespie play fast,</text><text class="d" x="330" y="452">complex music for listening.</text></g><g><text class="y" x="300" y="626">1950s–60s</text><text class="t" x="300" y="650">Cool, hard bop, modal, free</text><text class="d" x="300" y="672">Kind of Blue opens up modal jazz;</text><text class="d" x="300" y="692">Coleman and Coltrane go free.</text></g><g><text class="y" x="760" y="626">Late 1960s to now</text><text class="t" x="760" y="650">Fusion and beyond</text><text class="d" x="760" y="672">Davis plugs in; smooth jazz, Latin</text><text class="d" x="760" y="692">and Afro-Cuban styles follow.</text></g></svg>',
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Jazz">Wikipedia: Jazz</a>, available under CC BY-SA 4.0. Cover art from Spotify.',
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Jazz">Wikipedia: Jazz</a>, available under CC BY-SA 4.0. Cover art from various internet sources.',
 histSub:"Follow the line from New Orleans to today."
 };
 /* Reggae genre page. Facts from Wikipedia: Reggae. */
@@ -696,7 +719,7 @@ albums:["Album|1972|The Harder They Come|Jimmy Cliff","Album|1973|Catch a Fire|T
 artists:["Bob Marley|Co-founded the Wailers, who moved from ska through rocksteady into reggae and reached rock fans worldwide.","Toots and the Maytals|Named the genre with their 1968 single “Do the Reggay”.","Jimmy Cliff|Star of The Harder They Come, the 1972 film that carried reggae beyond Jamaica.","Lee “Scratch” Perry|Producer whose “People Funny Boy” marked the shift from rocksteady to reggae."],
 related:["Ska","Rocksteady","Dub","Punk rock"],
 hist:'<svg class="hist" viewBox="0 0 1100 700" role="img" aria-label="Timeline of reggae from the 1950s to today"><path id="route" d="M40 90 L980 90 C1090 90 1090 330 980 330 L120 330 C10 330 10 570 120 570 L1050 570"/><line x1="140" y1="76" x2="140" y2="104"/><line x1="580" y1="76" x2="580" y2="104"/><line x1="820" y1="316" x2="820" y2="344"/><line x1="330" y1="316" x2="330" y2="344"/><line x1="300" y1="556" x2="300" y2="584"/><line x1="760" y1="556" x2="760" y2="584"/><g><text class="y" x="140" y="146">1950s–60s</text><text class="t" x="140" y="170">Ska and rocksteady</text><text class="d" x="140" y="192">Mento and American R&amp;B become ska;</text><text class="d" x="140" y="212">rocksteady slows it right down.</text></g><g><text class="y" x="580" y="146">1968</text><text class="t" x="580" y="170">Reggae gets its name</text><text class="d" x="580" y="192">The Maytals sing “Do the Reggay”;</text><text class="d" x="580" y="212">the first reggae records appear.</text></g><g><text class="y" x="820" y="386">Early 1970s</text><text class="t" x="820" y="410">Roots and Rastafari</text><text class="d" x="820" y="432">Rasta ideas and Black consciousness</text><text class="d" x="820" y="452">shape the roots reggae sound.</text></g><g><text class="y" x="330" y="386">1972</text><text class="t" x="330" y="410">The world tunes in</text><text class="d" x="330" y="432">The Harder They Come film and</text><text class="d" x="330" y="452">soundtrack carry reggae abroad.</text></g><g><text class="y" x="300" y="626">Late 1970s</text><text class="t" x="300" y="650">Punk and British reggae</text><text class="d" x="300" y="672">The Clash and the Slits play reggae;</text><text class="d" x="300" y="692">Steel Pulse and UB40 rise in the UK.</text></g><g><text class="y" x="760" y="626">2018</text><text class="t" x="760" y="650">World heritage</text><text class="d" x="760" y="672">UNESCO lists the reggae music of</text><text class="d" x="760" y="692">Jamaica as cultural heritage.</text></g></svg>',
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Reggae">Wikipedia: Reggae</a>, available under CC BY-SA 4.0. Cover art from Spotify.',
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Reggae">Wikipedia: Reggae</a>, available under CC BY-SA 4.0. Cover art from various internet sources.',
 histSub:"Follow the line from ska to world heritage."
 };
 /* Genres with a written page. The rest show their albums and hide every block that has no content yet. */
@@ -708,7 +731,7 @@ albums:["Album|1982|Thriller|Michael Jackson","Album|1984|Purple Rain|Prince","A
 artists:["The Beatles|Named by The Oxford Dictionary of Music among the acts that defined pop from the late 1950s.","Michael Jackson|His Thriller became the best-selling album of all time and turned music videos into an art form.","Madonna|Like a Prayer made critics see her as a serious artist, not just a pop star.","Britney Spears|A face of the late-1990s “Cheiron sound” made at Sweden’s Cheiron Studios."],
 related:["Rock","Hip-hop","Electronic","Country"],
 hist:'<svg class="hist" viewBox="0 0 1100 700" role="img" aria-label="Timeline of pop music from the 1920s to today"><path id="route" d="M40 90 L980 90 C1090 90 1090 330 980 330 L120 330 C10 330 10 570 120 570 L1050 570"/><line x1="140" y1="76" x2="140" y2="104"/><line x1="580" y1="76" x2="580" y2="104"/><line x1="820" y1="316" x2="820" y2="344"/><line x1="330" y1="316" x2="330" y2="344"/><line x1="300" y1="556" x2="300" y2="584"/><line x1="760" y1="556" x2="760" y2="584"/><g><text class="y" x="140" y="146">1920s–40s</text><text class="t" x="140" y="170">Before pop</text><text class="d" x="140" y="192">“Pop song” is first used in 1926;</text><text class="d" x="140" y="212">better microphones soften singing.</text></g><g><text class="y" x="580" y="146">Mid-1950s</text><text class="t" x="580" y="170">Pop is born</text><text class="d" x="580" y="192">In the US and UK, pop means rock</text><text class="d" x="580" y="212">and roll and the youth music it inspires.</text></g><g><text class="y" x="820" y="386">1960s</text><text class="t" x="820" y="410">Studio experiments</text><text class="d" x="820" y="432">Spector’s Wall of Sound; from 1967</text><text class="d" x="820" y="452">pop and rock go separate ways.</text></g><g><text class="y" x="330" y="386">1980s</text><text class="t" x="330" y="410">MTV and synths</text><text class="d" x="330" y="432">Music television and digital</text><text class="d" x="330" y="452">synth-pop reshape the charts.</text></g><g><text class="y" x="300" y="626">Late 1990s–2000s</text><text class="t" x="300" y="650">Y2K pop</text><text class="d" x="300" y="672">Sweden’s Cheiron sound powers</text><text class="d" x="300" y="692">Britney Spears and NSYNC.</text></g><g><text class="y" x="760" y="626">2010s to now</text><text class="t" x="760" y="650">Pop goes electronic</text><text class="d" x="760" y="672">By 2014 electronic dance music</text><text class="d" x="760" y="692">runs through pop worldwide.</text></g></svg>',
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Pop_music">Wikipedia: Pop music</a>, available under CC BY-SA 4.0. Cover art from Spotify.',
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Pop_music">Wikipedia: Pop music</a>, available under CC BY-SA 4.0. Cover art from various internet sources.',
 histSub:"Follow the line from the first pop songs to today."
 };
 /* Rock genre page. Facts from Wikipedia: Rock music (and the album articles for the artist lines). */
@@ -719,7 +742,7 @@ albums:["Album|1965|Highway 61 Revisited|Bob Dylan","Album|1967|Sgt. Pepper’s 
 artists:["The Beatles|Led the mid-1960s shift from singles to albums, giving rock new cultural weight.","Bob Dylan|Brought poetic lyrics to rock; one author said the 1960s started with Highway 61 Revisited.","Led Zeppelin|Their untitled fourth album has sold more than 37 million copies.","Nirvana|Nevermind carried grunge and alternative rock into the mainstream."],
 related:["Blues","Pop","Metal","Country"],
 hist:'<svg class="hist" viewBox="0 0 1100 700" role="img" aria-label="Timeline of rock music from the late 1940s to today"><path id="route" d="M40 90 L980 90 C1090 90 1090 330 980 330 L120 330 C10 330 10 570 120 570 L1050 570"/><line x1="140" y1="76" x2="140" y2="104"/><line x1="580" y1="76" x2="580" y2="104"/><line x1="820" y1="316" x2="820" y2="344"/><line x1="330" y1="316" x2="330" y2="344"/><line x1="300" y1="556" x2="300" y2="584"/><line x1="760" y1="556" x2="760" y2="584"/><g><text class="y" x="140" y="146">Late 1940s–50s</text><text class="t" x="140" y="170">Rock and roll</text><text class="d" x="140" y="192">Blues, R&amp;B and country combine</text><text class="d" x="140" y="212">into American rock and roll.</text></g><g><text class="y" x="580" y="146">Mid-1960s</text><text class="t" x="580" y="170">The album era</text><text class="d" x="580" y="192">The Beatles put albums first;</text><text class="d" x="580" y="212">folk rock and blues rock grow.</text></g><g><text class="y" x="820" y="386">Late 1960s–70s</text><text class="t" x="820" y="410">Psychedelia and beyond</text><text class="d" x="820" y="432">Counterculture sparks psychedelic,</text><text class="d" x="820" y="452">progressive and heavy sounds.</text></g><g><text class="y" x="330" y="386">Late 1970s</text><text class="t" x="330" y="410">Punk strikes back</text><text class="d" x="330" y="432">Stripped-down, angry songs; new</text><text class="d" x="330" y="452">wave and post-punk follow.</text></g><g><text class="y" x="300" y="626">1990s</text><text class="t" x="300" y="650">Alternative goes big</text><text class="d" x="300" y="672">Grunge, Britpop and indie rock</text><text class="d" x="300" y="692">break into the mainstream.</text></g><g><text class="y" x="760" y="626">2000s to now</text><text class="t" x="760" y="650">Revivals and crossovers</text><text class="d" x="760" y="672">Garage and post-punk revivals;</text><text class="d" x="760" y="692">hip-hop and EDM leave their mark.</text></g></svg>',
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Rock_music">Wikipedia: Rock music</a>, available under CC BY-SA 4.0. Cover art from Spotify.',
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Rock_music">Wikipedia: Rock music</a>, available under CC BY-SA 4.0. Cover art from various internet sources.',
 histSub:"Follow the line from rock and roll to today."
 };
 /* Hip-hop genre page. Facts from Wikipedia: Hip-hop (and the album articles for the artist lines). */
@@ -730,7 +753,7 @@ albums:["Album|1988|It Takes a Nation of Millions to Hold Us Back|Public Enemy",
 artists:["DJ Kool Herc|Began stretching breaks by crossfading two copies of a record at a party at 1520 Sedgwick Avenue in the Bronx.","The Sugarhill Gang|Recorded “Rapper’s Delight” in 1979, as the phrase hip hop caught on.","Public Enemy|Rolling Stone ranked It Takes a Nation of Millions the highest hip hop album on its 2003 list.","Dr. Dre|Created the G-funk sound on The Chronic and launched Snoop Dogg."],
 related:["Disco","Funk","Jazz","Electronic"],
 hist:'<svg class="hist" viewBox="0 0 1100 700" role="img" aria-label="Timeline of hip-hop from the 1970s to today"><path id="route" d="M40 90 L980 90 C1090 90 1090 330 980 330 L120 330 C10 330 10 570 120 570 L1050 570"/><line x1="140" y1="76" x2="140" y2="104"/><line x1="580" y1="76" x2="580" y2="104"/><line x1="820" y1="316" x2="820" y2="344"/><line x1="330" y1="316" x2="330" y2="344"/><line x1="300" y1="556" x2="300" y2="584"/><line x1="760" y1="556" x2="760" y2="584"/><g><text class="y" x="140" y="146">Early 1970s</text><text class="t" x="140" y="170">Bronx block parties</text><text class="d" x="140" y="192">DJ Kool Herc stretches the breaks</text><text class="d" x="140" y="212">for dancers and rappers.</text></g><g><text class="y" x="580" y="146">1979</text><text class="t" x="580" y="170">On record</text><text class="d" x="580" y="192">The Sugarhill Gang record</text><text class="d" x="580" y="212">“Rapper’s Delight”.</text></g><g><text class="y" x="820" y="386">Mid-1980s</text><text class="t" x="820" y="410">The new school</text><text class="d" x="820" y="432">Electro shapes the sound as</text><text class="d" x="820" y="452">hip-hop branches out.</text></g><g><text class="y" x="330" y="386">Mid-1980s–90s</text><text class="t" x="330" y="410">The golden age</text><text class="d" x="330" y="432">Boom bap, G-funk, gangsta and jazz</text><text class="d" x="330" y="452">rap; East and West Coast scenes.</text></g><g><text class="y" x="300" y="626">Late 1990s–2000s</text><text class="t" x="300" y="650">Bling and blog eras</text><text class="d" x="300" y="672">Club hits, then young artists build</text><text class="d" x="300" y="692">their followings online.</text></g><g><text class="y" x="760" y="626">2010s to now</text><text class="t" x="760" y="650">Trap takes the top</text><text class="d" x="760" y="672">Trap and SoundCloud rap surge; in</text><text class="d" x="760" y="692">2017 hip-hop tops US sales.</text></g></svg>',
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Hip-hop">Wikipedia: Hip-hop</a>, available under CC BY-SA 4.0. Cover art from Spotify.',
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Hip-hop">Wikipedia: Hip-hop</a>, available under CC BY-SA 4.0. Cover art from various internet sources.',
 histSub:"Follow the line from the Bronx to the top of the charts."
 };
 /* Blues genre page. Facts from Wikipedia: Blues (and the album articles for the artist lines). */
@@ -741,7 +764,7 @@ albums:["Album|1961|King of the Delta Blues Singers|Robert Johnson","Album|1965|
 artists:["Mamie Smith|Her 1920 “Crazy Blues” was the first recording by an African-American singer.","Robert Johnson|His 1930s recordings, gathered on King of the Delta Blues Singers, inspired a generation.","Muddy Waters|Made Chicago a centre of electric blues from 1948, and carried it to England in 1958.","B.B. King|His Live at the Regal is hailed as one of the greatest blues albums ever recorded."],
 related:["Jazz","Rock","R&B","Spirituals"],
 hist:'<svg class="hist" viewBox="0 0 1100 700" role="img" aria-label="Timeline of the blues from the 1860s to the 1970s"><path id="route" d="M40 90 L980 90 C1090 90 1090 330 980 330 L120 330 C10 330 10 570 120 570 L1050 570"/><line x1="140" y1="76" x2="140" y2="104"/><line x1="580" y1="76" x2="580" y2="104"/><line x1="820" y1="316" x2="820" y2="344"/><line x1="330" y1="316" x2="330" y2="344"/><line x1="300" y1="556" x2="300" y2="584"/><line x1="760" y1="556" x2="760" y2="584"/><g><text class="y" x="140" y="146">1860s</text><text class="t" x="140" y="170">Deep South roots</text><text class="d" x="140" y="192">After slavery, spirituals, work songs</text><text class="d" x="140" y="212">and field hollers shape the blues.</text></g><g><text class="y" x="580" y="146">1908–1912</text><text class="t" x="580" y="170">Blues on paper</text><text class="d" x="580" y="192">The first blues sheet music in 1908;</text><text class="d" x="580" y="212">“Dallas Blues” copyrighted in 1912.</text></g><g><text class="y" x="820" y="386">1920</text><text class="t" x="820" y="410">First on record</text><text class="d" x="820" y="432">Mamie Smith records</text><text class="d" x="820" y="452">“Crazy Blues”.</text></g><g><text class="y" x="330" y="386">1936–37</text><text class="t" x="330" y="410">Delta legend</text><text class="d" x="330" y="432">Robert Johnson records his songs</text><text class="d" x="330" y="452">in San Antonio and Dallas.</text></g><g><text class="y" x="300" y="626">1948 onward</text><text class="t" x="300" y="650">Going electric</text><text class="d" x="300" y="672">Muddy Waters makes Chicago the</text><text class="d" x="300" y="692">home of electric blues.</text></g><g><text class="y" x="760" y="626">1960s–70s</text><text class="t" x="760" y="650">Blues rock</text><text class="d" x="760" y="672">After Waters tours England, blues</text><text class="d" x="760" y="692">blends with rock music.</text></g></svg>',
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Blues">Wikipedia: Blues</a>, available under CC BY-SA 4.0. Cover art from Spotify.',
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Blues">Wikipedia: Blues</a>, available under CC BY-SA 4.0. Cover art from various internet sources.',
 histSub:"Follow the line from the Deep South to blues rock."
 };
 var GP={"Electronic":E,"Metal":M,"Jazz":J,"Reggae":RG,"Pop":PO,"Rock":RK,"Hip-hop":HH,"Blues":BL};
@@ -875,7 +898,7 @@ function genreHTML(g){
   }else{
     h+='<p class="lede muted">The written intro, subgenres, artists and history for '+esc(g)+' are not drafted yet. Blocks with no content stay hidden, so this page shows only the albums from the home column.</p>';
     h+='<h2 class="sec">Top Albums / Singles</h2><div class="grid">'+G[g].map(function(s,i){var p=s.split("|");return coverBtn("Album",p[2],p[0],p[1],i,G[g].length)}).join("")+'</div>';
-    h+='<footer class="foot">Cover art from Spotify. Text from Wikipedia, CC BY-SA 4.0.</footer>';
+    h+='<footer class="foot">Cover art and artist images from various internet sources. Text from Wikipedia, CC BY-SA 4.0.</footer>';
   }
   return h;
 }
@@ -894,7 +917,7 @@ reception:"Early reviews were positive. Robert Christgau gave it an A−, and it
 collabs:[["Emil Schult","Inside-sleeve collage"],["Paul Alessandrini","Suggested the train theme"],["Karl Bartos","Sequenced percussion"],["Wolfgang Flür","Sequenced percussion"]],
 echo:[["Planet Rock","Afrika Bambaataa"],["Big Booty Express","Jay Dee"]],
 songs:["The opening track: a long, dreamy tribute to travelling across Europe, sung over a gently repeating synth pattern.","A slower, darker song about a young man who becomes a star and loses himself in his own reflection.","Released as a single in 1977. The band picture themselves as shop-window mannequins that come to life.","The title track and the album’s best-known song. Its rhythm imitates a train on the rails, and the lyrics mention meeting Iggy Pop and David Bowie.","Runs straight on from the title track, with clanging metallic percussion standing in for the train.","A short coda whose title is German for “departure”. On some later releases it is merged into “Metal on Metal”.","A calm instrumental named after the Austrian composer.","A brief closing reprise of “Europe Endless” that ends the album."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Trans-Europe_Express_(album)">Wikipedia: Trans-Europe Express (album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Trans-Europe_Express_(album)">Wikipedia: Trans-Europe Express (album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "selected-ambient-works-85-92":{
 release:"November 1992",label:"Apollo",
@@ -906,7 +929,7 @@ making:["Aphex Twin is the best-known alias of Richard D. James. Selected Ambien
 reception:"It drew little attention at first but grew into one of the most praised electronic records of the 1990s, and it is often named as a landmark of ambient techno.",
 collabs:[],echo:[],
 songs:["The opening track sets the album’s tone: a muffled, steady drum loop under drifting pads and a wordless vocal.","At just over nine minutes, the longest piece on the album: a slow, hazy groove that barely changes.","One of the album’s brightest, most upbeat tracks, built on a bouncing synth line.","","The shortest track, at 1:13: a brief interlude of soft tones.","","","Its title and spoken sample come from Gene Wilder’s line in the 1971 film Willy Wonka & the Chocolate Factory, itself borrowed from Arthur O’Shaughnessy’s poem “Ode”.","","","","","The closing track ends the album on one of its busiest, most rhythmic grooves."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Selected_Ambient_Works_85%E2%80%9392">Wikipedia: Selected Ambient Works 85–92</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Selected_Ambient_Works_85%E2%80%9392">Wikipedia: Selected Ambient Works 85–92</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "endtroducing":{
 release:"September 1996",label:"Mo’ Wax",
@@ -919,7 +942,7 @@ reception:"British critics praised it on release and it reached number 17 on the
 collabs:[["Dan the Automator","Hosted the sessions; assistant engineer"],["Lyrics Born","Small vocal parts; on the cover"],["Gift of Gab","Small vocal parts"],["Lisa Haugen","Small vocal parts"],["B Plus","Cover photograph"]],
 echo:[["OK Computer","Radiohead"]],
 songs:["A short opener stitched together from record scratches and hip hop vocal snippets.","Built on a looped piano line from Jeremy Storch’s “I Feel a New Shadow”. A drummer interview, a women’s choir, bass fills and funk guitar drift in as it goes.","Stacks several drum breaks under sampled voices counting off. The liner notes credit a sample of Metallica’s “Orion”.","Slows the pace after the upbeat opening, with new-age sounds building to a spacey ending. It runs into the first of three “Transmission” interludes, each sampled from John Carpenter’s 1987 film Prince of Darkness.","Wordless chanting over a looped bass groove. Paste’s Mark Richardson heard it as an uneasy techno soundscape.","An untitled interlude: a man tells a story about a woman and her sisters over a funk backing.","Opens the album’s second half. “Stem” sets strings against jittery drums before giving way to the airier “Long Stem”, then “Transmission 2”.","Dreamy female spoken word over prominent samples of Björk’s “Possibly Maybe”.","A sparse track that pairs an organ solo with a drum break.","A brief jab at mid-1990s commercial hip hop: a G-funk-style beat while a voice shouts “It’s the money”.","A soulful vocal over a slow beat, borrowing a bassline from Pekka Pohjola’s “The Madness Subsides” and parts of David Axelrod’s “The Human Abstract”. It was the album’s first single.","Starts with just bass and a drum loop, speeds up as more instruments pile in, then takes itself apart until only one string sample is left.","Ends the album on a brighter note with warm saxophone and keyboard hooks. The last “Transmission” closes on the words “It is happening again”, sampled from Twin Peaks."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Endtroducing.....">Wikipedia: Endtroducing.....</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Endtroducing.....">Wikipedia: Endtroducing.....</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "homework":{
 release:"January 1997",label:"Virgin / Soma",
@@ -932,7 +955,7 @@ reception:"It charted in 14 countries, peaking at number 3 in France and number 
 collabs:[["Spike Jonze","Directed the “Da Funk” video"],["DJ Deelat & DJ Crabbe","Featured on “Oh Yeah”"],["Nicolas Hidiroglou","Cover and inner-sleeve photography"],["Nilesh Patel","Mastering"]],
 echo:[["The Avalanches","Inspired by “Da Funk”"]],
 songs:["A clip of a live set recorded in Ghent, Belgium, at the first I Love Techno event in November 1995. It opened their concerts, so it opens the album too.","A short tribute to American FM radio.","A comment on how the French government treated dance music. It was the album’s final single, released in 1998.","Funk meets acid over a bouncing funk guitar, with a sample of Vaughan Mason & Crew’s “Bounce, Rock, Skate, Roll”. It became Daft Punk’s first number one on the US dance club chart.","Mixes gospel with house and samples Elton John and Kiki Dee’s “Don’t Go Breaking My Heart”.","A light, breezy track the duo thought of as comic in its structure. It samples Viola Wills’s version of “If You Leave Me Now”.","Nods to Gershon Kingsley’s “Popcorn” over a post-disco bassline, with one hook repeated over and over. It reached number 5 in the UK and number 61 on the Billboard Hot 100.","One of the duo’s early tracks, first released on Soma in 1995.","A riff on Parris Mitchell’s “Ghetto Shout Out!!” that salutes their house music heroes, among them Romanthony, DJ Sneak and Todd Edwards.","","","Features DJ Deelat and DJ Crabbe.","The album’s fourth single, released in September 1997. It reached number 30 in the UK.","Samples Karen Young’s “Hot Shot”. Soma first put it out in two parts with no artist credit, so people believed it was made by producers called Indo Silver Club.","The final version of “The New Wave”, Daft Punk’s first single.","A short closer: “Da Funk” played backwards."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Homework_(Daft_Punk_album)">Wikipedia: Homework (Daft Punk album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Homework_(Daft_Punk_album)">Wikipedia: Homework (Daft Punk album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "music-has-the-right-to-children":{
 release:"April 1998",label:"Warp / Skam",
@@ -945,7 +968,7 @@ reception:"Critics liked it from the start, and it is now seen as a landmark of 
 collabs:[["Sean Booth","Of Autechre; pointed them to Skam"]],
 echo:[["Four Tet","Influenced by the album"],["Bibio","Influenced by the album"],["Gold Panda","Influenced by the album"],["Tim Hecker","Influenced by the album"]],
 songs:["","","A minimal piece, likened to Brian Eno’s work, built around a looped child’s voice warped into an eerie, one-sided conversation. It uses samples from Sesame Street.","Released as a single in 1998, paired with “Roygbiv”.","","","","","","Released as a single in 1998, paired with “Telephasic Workshop”.","The studio window was left open while it was recorded, so birdsong ended up on the tape. The duo liked the effect and kept it.","The album’s first single, released in January 1998. It also borrows from Sesame Street.","","Named after the main character of Circle of the Sun, a 1960 documentary by Colin Low for the National Film Board of Canada.","First released on the duo’s 1995 EP Twoism.","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Music_Has_the_Right_to_Children">Wikipedia: Music Has the Right to Children</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Music_Has_the_Right_to_Children">Wikipedia: Music Has the Right to Children</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "untrue":{
 release:"November 2007",label:"Hyperdub",
@@ -958,7 +981,7 @@ reception:"Critics loved it: Metacritic gave it an average of 90 and ranked it t
 collabs:[["Kode9","Hyperdub owner; premiered it on BBC Radio 1"]],
 echo:[],
 songs:["A 46-second untitled opener.","One of the album’s fast tracks, with skittering beats. It was the first single and reached number 21 on the Flanders Ultratip chart.","Another uptempo track with skittering beats.","A showcase of Burial’s crackle, shuffling drums and warped vocal samples. It first came out on an EP of the same name in June 2007, then was the UK iTunes free single of the week that December.","A beatless interlude: lone vocal samples floating over ambience.","","Another beatless interlude built on isolated vocal samples and ambience.","","","","","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Untrue_(album)">Wikipedia: Untrue (album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Untrue_(album)">Wikipedia: Untrue (album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "random-access-memories":{
 release:"May 2013",label:"Columbia",
@@ -971,7 +994,7 @@ reception:"It is Daft Punk’s only album to top the US Billboard 200, and it hi
 collabs:[["Nile Rodgers","Appears on three songs, including “Get Lucky”"],["Pharrell Williams","Vocals on two tracks"],["Giorgio Moroder","Spoken monologue"],["Julian Casablancas","Vocals on “Instant Crush”"],["Paul Williams","Lyrics and vocals on “Touch”"],["Panda Bear","Vocals on “Doin’ It Right”"],["Todd Edwards","Co-wrote “Fragments of Time”"],["Chilly Gonzales","Piano"],["DJ Falcon","Co-produced “Contact”"],["Chris Caswell","Arranger and keyboards"]],
 echo:[["Life Is But a Dream...","Avenged Sevenfold"]],
 songs:["Opens with guitar from Nile Rodgers and Paul Jackson Jr., keyboards by Chilly Gonzales, drums by John “J.R.” Robinson and vocoder vocals from the duo. NME heard a huge rock intro that wiped out any trace of their earlier brittle techno.","More vocoder vocals, this time trying to make a robot voice sound expressive and full of feeling.","Giorgio Moroder tells the story of his life, including how he made Donna Summer’s “I Feel Love”, and the duo turned it into a metaphor for musical freedom. Bangalter hummed the drum and bass line to drummer Omar Hakim, who played it back and improved on it.","One of the first tracks recorded: Chilly Gonzales on piano with light bass, percussion, keys and vocoder. It shifts the album from A minor into B-flat minor.","Julian Casablancas of the Strokes sings, joining two of the duo’s demos into one song as verse and chorus. It has rock touches and a guitar solo.","Pharrell Williams sings over live drums, while a vocoder chants “come on”.","Lyrics and vocals by Paul Williams. With more than 250 separate elements, it was the album’s most complex piece, and Homem-Christo called it the core of the record.","The lead single, sung by Pharrell Williams. It topped the charts in more than 30 countries and won the Grammy for Record of the Year.","Paul Williams turned the duo’s ideas into lyrics. It opens with strings and timpani before settling into a groove.","The duo described it as a futuristic piece that could come from the year 4000.","Todd Edwards wrote the lyrics about moments from the California sessions and added his signature cut-up production for the chorus, which Bangalter said helped save the song.","The last song recorded, made with Panda Bear over four days. The duo called it the album’s only purely electronic track.","Co-produced by DJ Falcon. It samples the Sherbs’ “We Ride Tonight” and NASA audio of astronaut Eugene Cernan describing a flashing object seen from Apollo 17."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Random_Access_Memories">Wikipedia: Random Access Memories</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Random_Access_Memories">Wikipedia: Random Access Memories</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "switched-on-bach":{
 release:"October 1968",label:"Columbia Masterworks",
@@ -984,7 +1007,7 @@ reception:"Some classical purists disliked it, but younger listeners took to it.
 collabs:[["Benjamin Folkman","Supplementary keyboards"],["Rachel Elkind","Producer"],["Robert Moog","Designed the synthesizer"],["Ettore Stratta","Championed it at Columbia"]],
 echo:[["The Beach Boys Love You","The Beach Boys"],["Switched-On Rock","The Moog Machine"],["Music to Moog By","Gershon Kingsley"]],
 songs:["","","The first piece recorded for the album, in spring 1967. Carlos had already played a Moog version of it to Rachel Elkind before the album was planned.","","","","From Book 1 of The Well-Tempered Clavier.","From Book 1 of The Well-Tempered Clavier.","","Elkind was so impressed by Carlos’s recording of this concerto that she became the album’s producer.","Bach wrote only two chords here and left the players to improvise. Carlos and Folkman built it out carefully to show what the Moog could do.","Robert Moog played this movement at the end of a talk to the Audio Engineering Society in 1968, and the tape got a standing ovation."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Switched-On_Bach">Wikipedia: Switched-On Bach</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Switched-On_Bach">Wikipedia: Switched-On Bach</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "i-feel-love":{
 release:"July 1977",label:"Casablanca",
@@ -997,7 +1020,7 @@ reception:"It first came out as a B-side and was reissued two months later as th
 collabs:[["Giorgio Moroder","Producer and co-writer"],["Pete Bellotte","Producer, co-writer and lyrics"],["Robby Wedel","Helped run the Moog"],["Eberhard Schoener","Lent the Moog synthesizer"],["Keith Forsey","Kick drum"]],
 echo:[["Summer Renaissance","Beyoncé"],["I Feel Love","Bronski Beat"],["I Feel Love","Sam Smith"]],
 songs:["Moroder wrote the backing track and bassline before the melody. Each bass note is doubled by a delay, one copy in each speaker, which gives the song its flickering, strobe-like pulse.","The single’s original A-side, with “I Feel Love” on the back before the sides were swapped. It reached number 20 on the US R&B chart."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/I_Feel_Love">Wikipedia: I Feel Love</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/I_Feel_Love">Wikipedia: I Feel Love</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "music-for-airports":{
 release:"February 1979",label:"E.G. / Polydor",
@@ -1010,7 +1033,7 @@ reception:"Many critics first found it dull, and Robert Christgau later called i
 collabs:[["Robert Wyatt","Acoustic piano"],["Christa Fast","Vocals"],["Christine Gomez","Vocals"],["Inge Zeininger","Vocals"],["Conny Plank","Engineer on “2/2”"],["Rhett Davies","Engineer and co-writer on “1/1”"]],
 echo:[["Music for Real Airports","The Black Dog"],["Eno Piano","Bruce Brubaker"]],
 songs:["Piano loops played without a steady rhythm, from two pianists improvising who could not clearly hear each other. It is the only track with a melody.","Loops of the singers’ voices, cut to different lengths and left to fall into their own patterns. Music professor Victor Szabo called it ghostly.","More vocal loops, now with acoustic piano, in a colder and darker tone than the warm opener.","Played on an ARP 2600 synthesiser, slowed down and treated with three kinds of echo."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Ambient_1:_Music_for_Airports">Wikipedia: Ambient 1: Music for Airports</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Ambient_1:_Music_for_Airports">Wikipedia: Ambient 1: Music for Airports</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "blue-monday":{
 release:"March 1983",label:"Factory",
@@ -1023,7 +1046,7 @@ reception:"It reached number nine in the UK and spent 186 weeks on the indie cha
 collabs:[["Peter Saville","Sleeve design"],["Brett Wickens","Sleeve design"],["Martin Usher","Built the sync circuit"]],
 echo:[["Shut Up and Drive","Rihanna"],["Can’t Get Blue Monday Out of My Head","Kylie Minogue"]],
 songs:["Opens with a rapid kick drum before the sequence arrives, and skips the usual verse-chorus shape: a long intro, back-to-back verses, a short breakdown and an extended outro.","The B-side: a mostly instrumental version of “Blue Monday”."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Blue_Monday_(New_Order_song)">Wikipedia: Blue Monday (New Order song)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Blue_Monday_(New_Order_song)">Wikipedia: Blue Monday (New Order song)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "paranoid":{
 release:"September 1970",label:"Vertigo / Warner Bros.",
@@ -1036,7 +1059,7 @@ reception:"It went to number one in the UK, reached number 12 in the US with alm
 collabs:[["Rodger Bain","Producer"],["Tom Allom","Engineer; piano on “Planet Caravan”"],["Keith McMillan (Keef)","Cover photography and design"],["Roger Brown","Model on the cover"]],
 echo:[["Metallica","Owes a debt to it, says Rolling Stone"],["Nirvana","Owes a debt to it, says Rolling Stone"],["Slipknot","Owes a debt to it, says Rolling Stone"]],
 songs:["First called “Walpurgis”. Butler reworked it into an attack on warmongers, whom he saw as the real Satanists: the powerful who send the working class off to fight their wars. It grew out of a club jam.","Written in about twenty minutes to fill out the album. Butler said the lyrics are really about depression. It reached number four in the UK, the band’s biggest hit single.","An unusually quiet song about drifting through space with a loved one. Ozzy Osbourne sings through a Leslie speaker, and Tony Iommi’s guitar shows the influence of Django Reinhardt.","First called “Iron Bloke”, after Osbourne said Iommi’s riff sounded like a big iron man walking around. The lyrics tell of a time traveller who sees the apocalypse, is turned to steel, and takes revenge when no one believes his warning.","Apocalyptic images of nuclear war, written in reaction to the peace-and-love mood of the time.","About soldiers coming home from Vietnam hooked on heroin, which the band saw at US Army bases. Butler said the song is against drugs, not for them.","Bill Ward’s drum solo, born from early gigs where the band had to fill long sets. The title came from a joke about Ward’s uncombed hair.","The closer, with lyrics by Osbourne about a nasty run-in with a gang of skinheads."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Paranoid_(album)">Wikipedia: Paranoid (album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Paranoid_(album)">Wikipedia: Paranoid (album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "master-of-puppets":{
 release:"March 1986",label:"Elektra",
@@ -1049,7 +1072,7 @@ reception:"It reached number 29 on the Billboard 200 with almost no radio play o
 collabs:[["Flemming Rasmussen","Producer"],["Michael Wagener","Mixing"],["Don Brautigam","Painted the cover"],["Peter Mensch","Co-designed the cover"]],
 echo:[["Master of Puppets: Remastered","Kerrang! tribute album, 2006"]],
 songs:["Opens with layered acoustic guitars before crashing into fast, aggressive riffing. Hetfield came up with the riff while relaxing in London. The title points to violence, as in “assault and battery”.","Sung from the point of view of addiction, specifically cocaine. Odd-metered riffs surround a clean, melodic middle section, and it quotes a riff from David Bowie’s “Andy Warhol”. It became Metallica’s most-played song live, and its use in the fourth season of Stranger Things brought it a new wave of listeners.","Inspired by H. P. Lovecraft’s Cthulhu stories. Its slow, down-tuned, Black Sabbath-style riff imitates a beast dragging itself into the sea, and it is considered the album’s heaviest track.","Based on Ken Kesey’s One Flew Over the Cuckoo’s Nest, it voices a patient wrongly locked in an asylum. Quiet verses switch to heavy choruses before an aggressive finale.","An anti-war song about a young soldier whose fate lies with his superiors. Parts of it run at 220 beats per minute, among the most intense moments on the record.","Takes aim at 1980s TV evangelists and the followers who obey them blindly. The title comes from David Bowie’s “Ziggy Stardust”.","A multi-part instrumental built around Cliff Burton’s bass, which opens processed to sound like an orchestra. Burton arranged its moody middle section.","A rant about senseless violence. It opens with reversed bass chords based on Bach’s “Come, Sweet Death”, then breaks into a riff Kirk Hammett says owes something to Deep Purple."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Master_of_Puppets">Wikipedia: Master of Puppets</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Master_of_Puppets">Wikipedia: Master of Puppets</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "reign-in-blood":{
 release:"October 1986",label:"Def Jam / Geffen",
@@ -1062,7 +1085,7 @@ reception:"It was Slayer’s first album to enter the Billboard 200, peaking at 
 collabs:[["Rick Rubin","Producer"],["Andy Wallace","Engineer"],["Larry Carroll","Cover painting"],["Glen E. Friedman","Band photographs"]],
 echo:[["Cannibal Corpse","Drummer credits Lombardo’s playing here"],["Necro","Heavily influenced by the album"]],
 songs:["About Josef Mengele and his crimes at Auschwitz, written by Jeff Hanneman after reading books about him. Because of it, Columbia refused to distribute the album, and Geffen released it without its own logo. The band denied any Nazi sympathy. It opens with Tom Araya’s scream, Hanneman’s idea.","","","Gwar singer Oderus Urungus named it his favourite Slayer song.","","A remix was released as a single in 1987.","","","Released as a single in 1986.","Along with “Angel of Death”, it became a near-permanent part of Slayer’s live show. On the 2004 tour where they played the whole album, it ended with the band drenched in fake blood."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Reign_in_Blood">Wikipedia: Reign in Blood</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Reign_in_Blood">Wikipedia: Reign in Blood</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "the-number-of-the-beast":{
 release:"March 1982",label:"EMI",
@@ -1075,7 +1098,7 @@ reception:"It was Iron Maiden’s first UK number one album and their first to r
 collabs:[["Martin Birch","Producer"],["Derek Riggs","Cover painting"],["Barry Clayton","Spoken intro on the title track"],["Patrick McGoohan","Allowed The Prisoner dialogue to be used"]],
 echo:[["Bigger than the Devil","Stormtroopers of Death"],["Hallowed Be Thy Name","Iced Earth"],["The Number of the Beast","Djali Zwan"]],
 songs:["The opener. Steve Harris later admitted it wasn’t strong enough, but there was nothing else ready to replace it.","Based on the films Village of the Damned and Children of the Damned, adapted from John Wyndham’s novel The Midwich Cuckoos. Dickinson said Black Sabbath’s “Children of the Sea” inspired it.","Inspired by the British TV series The Prisoner, and uses dialogue from its title sequence. Actor Patrick McGoohan gave his permission over the phone.","The second chapter of the band’s “Charlotte the Harlot” saga. Adrian Smith first wrote it years earlier with his old band, Urchin.","Inspired by a nightmare Harris had after watching Damien: Omen II late at night. It opens with actor Barry Clayton reading from the Book of Revelation; the band had first wanted Vincent Price but would not pay his fee.","Released in February 1982 ahead of the album, it became the band’s first top-ten UK single.","Several band members later wished they had put “Total Eclipse” on the album in its place.","The tale of a prisoner about to be hanged, with some of Harris’s most philosophical lyrics. It has stayed in nearly every Iron Maiden setlist since."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/The_Number_of_the_Beast_(album)">Wikipedia: The Number of the Beast (album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/The_Number_of_the_Beast_(album)">Wikipedia: The Number of the Beast (album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "painkiller":{
 release:"September 1990",label:"Columbia",
@@ -1088,7 +1111,7 @@ reception:"It went gold in the US and was nominated for the Grammy for Best Meta
 collabs:[["Chris Tsangarides","Co-producer"],["Don Airey","Keyboards and Minimoog bass"],["Mark Wilkinson","Cover illustration"]],
 echo:[],
 songs:["The title track and lead single, released in September 1990. It became one of the band’s concert staples.","Returned to the band’s setlist on later tours.","Returned to the band’s setlist on later tours.","Dropped from the live show after only a few performances in 1990.","Dropped from the live show after only a few performances in 1990.","Returned to the band’s setlist on later tours.","Returned to the band’s setlist on later tours.","The only track with keyboards, played by Don Airey, and the only one co-written by Chris Tsangarides. It was the second single, released in March 1991.","A short instrumental that leads into “One Shot at Glory”. Neither was played live until August 2021.","First played live in August 2021, at the Bloodstock Open Air festival."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Painkiller_(Judas_Priest_album)">Wikipedia: Painkiller (Judas Priest album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Painkiller_(Judas_Priest_album)">Wikipedia: Painkiller (Judas Priest album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "rust-in-peace":{
 release:"September 1990",label:"Capitol",
@@ -1101,7 +1124,7 @@ reception:"It went platinum in the US in 1994 and was nominated for the Grammy f
 collabs:[["Mike Clink","Producer"],["Max Norman","Mixing"],["Micajah Ryan","Engineer"],["Ed Repka","Cover art"]],
 echo:[["Return to Hangar","Megadeth"]],
 songs:["Inspired by the Northern Ireland conflict and by Marvel’s Punisher, after a gig in Antrim where a dedication from Mustaine sparked a riot. It was the first single and became a live staple.","Nick Menza’s idea: a song about UFO conspiracies and Area 51, with twin guitar solos after the verse. It won Top Radio Cut at the 1991 Foundations Forum.","","","Started around the Peace Sells era and kept being reworked until it made this album.","","Its guitar solo is considered one of the greatest in heavy metal.","A short track with music by bassist David Ellefson.","About nuclear war; Polaris was a Cold War nuclear missile. Mustaine first wrote it as “Child Saint”, before his time in Metallica."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Rust_in_Peace">Wikipedia: Rust in Peace</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Rust_in_Peace">Wikipedia: Rust in Peace</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "vulgar-display-of-power":{
 release:"February 1992",label:"Atco",
@@ -1114,7 +1137,7 @@ reception:"It debuted at number 44 on the Billboard 200 and is Pantera’s best-
 collabs:[["Terry Date","Producer"],["Brad Guice","Cover photograph"],["Sean Cross","Model on the cover"]],
 echo:[["Walk","Avenged Sevenfold"],["Walk","Disturbed"],["Walk","Breaking Benjamin"]],
 songs:["The first single and Pantera’s first song to chart anywhere, reaching number 73 in the UK.","One of three songs demoed before the sessions began.","Dimebag Darrell first played the riff at a soundcheck. Phil Anselmo’s lyrics answer friends back home who thought fame had gone to the band’s heads. It became their first UK top 40 hit.","Released as a promo single.","One of the album’s two ballads, praised by Entertainment Weekly for its tough edge.","","One of three songs demoed before the sessions began.","","One of three songs demoed before the sessions began.","Christian Bale learned to drum along to it for a scene in the 2015 film The Big Short.","The album’s second ballad, also released as a promo single."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Vulgar_Display_of_Power">Wikipedia: Vulgar Display of Power</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Vulgar_Display_of_Power">Wikipedia: Vulgar Display of Power</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "blue-train":{
 release:"January 1958",label:"Blue Note",
@@ -1127,7 +1150,7 @@ reception:"It went gold in the US in 2001 after selling more than half a million
 collabs:[["Lee Morgan","Trumpet"],["Curtis Fuller","Trombone"],["Kenny Drew","Piano"],["Paul Chambers","Bass"],["Philly Joe Jones","Drums"],["Rudy Van Gelder","Engineer"]],
 echo:[],
 songs:["A bluesy piece with a haunting, minor-sounding theme. Michael Cuscuna called it one of the most beautiful things Coltrane recorded in the 1950s.","","Another blues riff tune, stretched to an unusual 44-bar form.","The one tune not by Coltrane: a standard by Jerome Kern and Johnny Mercer.","Its harmony is closely related to Tadd Dameron’s “Lady Bird”."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Blue_Train_(album)">Wikipedia: Blue Train (album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Blue_Train_(album)">Wikipedia: Blue Train (album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "kind-of-blue":{
 release:"August 1959",label:"Columbia",
@@ -1140,7 +1163,7 @@ reception:"Widely called the greatest jazz album ever recorded, it was certified
 collabs:[["John Coltrane","Tenor saxophone"],["Cannonball Adderley","Alto saxophone"],["Bill Evans","Piano"],["Wynton Kelly","Piano on “Freddie Freeloader”"],["Paul Chambers","Bass"],["Jimmy Cobb","Drums"]],
 echo:[["In Memory of Elizabeth Reed","The Allman Brothers Band"],["Breathe","Pink Floyd"],["Blue","Mostly Other People Do the Killing"]],
 songs:["Built on just two modes: sixteen bars of one, eight of another, then eight of the first again.","A standard twelve-bar blues, and the only track with Wynton Kelly on piano instead of Bill Evans.","A ten-bar cycle after a short introduction. Credited to Davis, but Bill Evans is widely believed to have written part or all of it, and the Davis estate acknowledged his authorship in 2002.","A twelve-bar blues in 6/8 time.","Built from five scales, each played for as long as the soloist wishes. It was the only piece to produce a complete take at the first try, though that take isn’t the one on the album."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Kind_of_Blue">Wikipedia: Kind of Blue</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Kind_of_Blue">Wikipedia: Kind of Blue</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "time-out":{
 release:"December 1959",label:"Columbia",
@@ -1153,7 +1176,7 @@ reception:"It reached number two on the Billboard albums chart and became the fi
 collabs:[["Paul Desmond","Alto saxophone; wrote “Take Five”"],["Eugene Wright","Bass"],["Joe Morello","Drums"],["Teo Macero","Producer"],["S. Neil Fujita","Cover artwork"]],
 echo:[["All My Loving","The Beatles"]],
 songs:["Opens in 9/8, split 2+2+2+3 like the Turkish rhythm the band heard on tour, though the solos move to 4/4. The title plays on Mozart’s “Rondo alla Turca”.","Starts with a piano solo in no clear time, then settles into a steady 4/4 swing once the band joins.","In 5/4 from start to finish. Desmond said it was never meant to be a hit, just a vehicle for a Joe Morello drum solo, yet it became the first jazz single to sell a million.","Begins as a waltz, then alternates two bars of 3/4 with two of 4/4.","Named after Brubeck’s daughter Cathy, but misspelled. It starts in 4/4, moves to double waltz time and finally combines the two. Writer Spencer Leigh suggested it may have inspired the Beatles’ “All My Loving”.","Mostly in a very flexible 6/4.","A clear, steady 6/4."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Time_Out_(Dave_Brubeck_Quartet_album)">Wikipedia: Time Out (Dave Brubeck Quartet album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Time_Out_(Dave_Brubeck_Quartet_album)">Wikipedia: Time Out (Dave Brubeck Quartet album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "mingus-ah-um":{
 release:"October 1959",label:"Columbia",
@@ -1166,7 +1189,7 @@ reception:"It was added to the National Recording Registry in 2003, entered the 
 collabs:[["John Handy","Alto saxophone"],["Booker Ervin","Tenor saxophone"],["Shafi Hadi","Tenor and alto saxophone"],["Jimmy Knepper","Trombone"],["Horace Parlan","Piano"],["Dannie Richmond","Drums"],["S. Neil Fujita","Cover painting"]],
 echo:[],
 songs:["Inspired by the gospel singing and preaching Mingus heard as a child.","A tribute to saxophonist Lester Young, who died shortly before the album was recorded.","A twelve-bar blues with four themes over a boogie bass that switches between stop time and shuffle, just as the title says.","Written for John Cassavetes’ first film as director, Shadows, but left out for budget reasons.","A tribute to Duke Ellington that draws on three of Mingus’s earlier pieces.","Despite the title, Mingus said it wasn’t meant to sound like Charlie Parker, nicknamed Bird, but like actual birds, at least in its first part.","Named after Arkansas governor Orval Faubus, who opposed school integration in Little Rock in 1957. Columbia refused the protest lyrics, so it was recorded as an instrumental; a version with words came out in 1961.","","A nod to Jelly Roll Morton, with a quote from Sonny Rollins’ “Sonnymoon for Two” in Horace Parlan’s piano solo."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Mingus_Ah_Um">Wikipedia: Mingus Ah Um</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Mingus_Ah_Um">Wikipedia: Mingus Ah Um</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "a-love-supreme":{
 release:"January 1965",label:"Impulse!",
@@ -1179,7 +1202,7 @@ reception:"By 1970 it had sold about 500,000 copies, far beyond Coltrane’s usu
 collabs:[["McCoy Tyner","Piano"],["Jimmy Garrison","Bass"],["Elvin Jones","Drums"],["Bob Thiele","Producer"]],
 echo:[["Love Devotion Surrender","Carlos Santana and John McLaughlin"],["Angel of Harlem","U2"],["A Love Supreme","Will Downing"]],
 songs:["Opens with a gong and cymbals before Garrison’s bass lays out a four-note motif. Coltrane repeats it 36 times in his solo, and it then becomes the chant “a love supreme”, sung by Coltrane himself and overdubbed 19 times.","","Ends with “Psalm”, which Coltrane called a musical narration: he plays the words of a devotional poem, printed in the liner notes, on his saxophone without speaking them. Some scholars hear it as a tribute to African-American preachers."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/A_Love_Supreme">Wikipedia: A Love Supreme</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/A_Love_Supreme">Wikipedia: A Love Supreme</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "bitches-brew":{
 release:"March 1970",label:"Columbia",
@@ -1192,7 +1215,7 @@ reception:"Sales started slowly, but it became Davis’s highest-charting album,
 collabs:[["Wayne Shorter","Soprano saxophone"],["Chick Corea","Electric piano"],["Joe Zawinul","Wrote “Pharaoh’s Dance”"],["Dave Holland","Bass"],["Jack DeJohnette","Drums"],["Bennie Maupin","Bass clarinet"],["Teo Macero","Producer and editor"]],
 echo:[["OK Computer","Radiohead"],["Head Hunters","Herbie Hancock"]],
 songs:["Written by Joe Zawinul. It holds 19 edits, and its famous stop-start opening was built entirely in the studio from looped sections.","The first piece recorded, on August 19. It contains 15 edits and short tape loops, and you can hear Davis directing the band, even calling out “John” to cue a solo.","One of the new pieces Davis had been trying out with his touring band in 1969.","A short piece on which Davis himself doesn’t play.","The only track with no editing at all, heard exactly as it was played. Davis’s closing solo is especially fierce.","Written by Wayne Shorter, and another piece the band had played on tour before the sessions."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Bitches_Brew">Wikipedia: Bitches Brew</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Bitches_Brew">Wikipedia: Bitches Brew</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "head-hunters":{
 release:"October 1973",label:"Columbia",
@@ -1205,7 +1228,7 @@ reception:"It crossed over to funk and rock listeners, reaching number 13 on the
 collabs:[["Bennie Maupin","Saxophones, bass clarinet, flute"],["Paul Jackson","Bass guitar"],["Harvey Mason","Drums"],["Bill Summers","Percussion"],["David Rubinson","Co-producer"],["Victor Moscoso","Cover design"]],
 echo:[],
 songs:["Built on a famous bassline Hancock played on an ARP Odyssey synthesizer. An edited version was released as a single, backed with “Vein Melter”.","The only tune not written for the album: a reworking of Hancock’s 1962 hard bop hit. Bill Summers blows into a beer bottle to imitate the hindewho flute of the Mbuti people of Zaire, over heavy African percussion.","Dedicated to Sly Stone of Sly and the Family Stone.","A slow-burning closer led by Hancock on Rhodes piano and Maupin on bass clarinet."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Head_Hunters">Wikipedia: Head Hunters</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Head_Hunters">Wikipedia: Head Hunters</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "the-harder-they-come":{
 release:"July 1972",label:"Island",
@@ -1218,7 +1241,7 @@ reception:"One of the most successful reggae albums of its era, it introduced th
 collabs:[["Perry Henzell","Director; chose the songs"],["Toots and the Maytals","“Sweet and Dandy”, “Pressure Drop”"],["The Melodians","“Rivers of Babylon”"],["Desmond Dekker","“007 (Shanty Town)”"],["The Slickers","“Johnny Too Bad”"],["Scotty","“Draw Your Brakes”"]],
 echo:[],
 songs:["Written and sung by Jimmy Cliff. A dub version returns near the end of the album.","Performed by the deejay Scotty.","Performed by the Melodians; written by Brent Dowe and James McNaughton.","Written and sung by Jimmy Cliff.","Performed by the Maytals; written by Frederick “Toots” Hibbert.","The title song, and the only track Cliff recorded specially for the soundtrack.","Performed by the Slickers.","Written and performed by Desmond Dekker.","Performed by the Maytals; written by Frederick “Toots” Hibbert.","Written by Jimmy Cliff and Guillermo Bright-Plummer, and sung by Cliff.","A dub version of the opening song, with most of the vocals removed.","An alternate take of the title song closes the album."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/The_Harder_They_Come_(soundtrack)">Wikipedia: The Harder They Come (soundtrack)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/The_Harder_They_Come_(soundtrack)">Wikipedia: The Harder They Come (soundtrack)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "catch-a-fire":{
 release:"April 1973",label:"Island",
@@ -1231,7 +1254,7 @@ reception:"It peaked at only number 171 on the Billboard 200, but its tour of Br
 collabs:[["Peter Tosh","Vocals, guitar, keyboards; wrote two songs"],["Bunny Wailer","Backing vocals, bongos"],["Aston “Family Man” Barrett","Bass"],["Carlton Barrett","Drums"],["Chris Blackwell","Co-producer"],["Wayne Perkins","Guitar overdubs"]],
 echo:[["Stir It Up","Johnny Nash"]],
 songs:["Wayne Perkins added a guitar solo in London, ending in three octaves of feedback. Rolling Stone said it crackles with streetwise immediacy.","Links the injustices of the present to those of the past.","Written by Peter Tosh, proof, said Rolling Stone, that the Wailers weren’t a one-man show.","Also written by Peter Tosh.","Released as a single before the album, with slide guitar added by Wayne Perkins. It is close to an earlier Wailers recording, “Black Bitter”.","A love song rather than a political one, with Perkins’s wah-wah lead guitar. Johnny Nash’s cover reached number 12 in the US in 1973.","Rolling Stone heard it revelling in reggae’s good-time skanking.","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Catch_a_Fire">Wikipedia: Catch a Fire</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Catch_a_Fire">Wikipedia: Catch a Fire</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "funky-kingston":{
 release:"1973",label:"Dragon",
@@ -1244,7 +1267,7 @@ reception:"Lester Bangs called it the most exciting and varied set of reggae tun
 collabs:[["Chris Blackwell","Producer"],["Sons of the Jungle","Horn overdubs"]],
 echo:[],
 songs:["","","A reggae take on Richard Berry’s rock’n’roll classic. This version later turned up in the Coen Brothers’ first film, Blood Simple.","A cover of an Ike Turner song.","","A cover of the Shep and the Limelites song.","The title track, later heard in the video game Grand Theft Auto: San Andreas and as the theme of the TV show Miami Ink.",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Funky_Kingston">Wikipedia: Funky Kingston</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Funky_Kingston">Wikipedia: Funky Kingston</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "marcus-garvey":{
 release:"December 1975",label:"Island",
@@ -1257,7 +1280,7 @@ reception:"Robert Christgau called it the most African-sounding and most politic
 collabs:[["Lawrence Lindo (Jack Ruby)","Producer"],["Robbie Shakespeare","Bass"],["Aston “Family Man” Barrett","Bass"],["Earl “Chinna” Smith","Lead guitar"],["Leroy “Horsemouth” Wallace","Drums"]],
 echo:[],
 songs:["Worked out by Burning Spear and Jack Ruby at their first meeting. Rolling Stone’s 1976 review doubted it would make sense to anyone who didn’t know Jamaican culture.","","","","","","","","","Not on the original Jamaican LP, where it was released only as a single."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Marcus_Garvey_(album)">Wikipedia: Marcus Garvey (album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Marcus_Garvey_(album)">Wikipedia: Marcus Garvey (album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "exodus":{
 release:"June 1977",label:"Island",
@@ -1270,7 +1293,7 @@ reception:"It made Marley an international star, spending 56 weeks on the UK cha
 collabs:[["Aston “Family Man” Barrett","Bass"],["Carlton Barrett","Drums"],["Junior Marvin","Lead guitar"],["Tyrone Downie","Keyboards"],["The I Threes","Backing vocals: Rita Marley, Marcia Griffiths, Judy Mowatt"]],
 echo:[],
 songs:["A slow fade-in that opens the album’s religious and political first half.","Described by the BBC as exuberant, complete with a reggae scat.","One of two darker songs in the middle of side one.","The second of the two darker songs before the title track.","Marley’s reply to the government’s election slogan. It reached number one in Jamaica and number 14 in the UK.","One of the album’s major international hits, released as a single on 3 June 1977.","Another major international hit single.","","A major international hit, although it wasn’t released as a single until 1980.","Released as a single in 1984 and another international hit."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Exodus_(Bob_Marley_and_the_Wailers_album)">Wikipedia: Exodus (Bob Marley and the Wailers album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Exodus_(Bob_Marley_and_the_Wailers_album)">Wikipedia: Exodus (Bob Marley and the Wailers album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "heart-of-the-congos":{
 release:"1977",label:"Black Ark",
@@ -1283,7 +1306,7 @@ reception:"It is seen as one of Perry’s masterpieces from the Black Ark era. L
 collabs:[["Lee “Scratch” Perry","Producer"],["Cedric Myton","Falsetto lead vocals"],["Roydel Johnson","Tenor lead vocals"],["Watty Burnett","Baritone vocals"],["Boris Gardiner","Bass"],["Ernest Ranglin","Guitar"],["Gregory Isaacs","Backing vocals"]],
 echo:[],
 songs:["Written by the Congos with Lee Perry.","Written by the Congos with Lee Perry.","","","","","","","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Heart_of_the_Congos">Wikipedia: Heart of the Congos</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Heart_of_the_Congos">Wikipedia: Heart of the Congos</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "red":{
 release:"May 1981",label:"Mango / Island",
@@ -1296,7 +1319,7 @@ reception:"Critics acclaimed it. NME ranked it the third-best album of 1981, and
 collabs:[["Sly and Robbie","Producers"],["Michael Rose","Lead vocals; main songwriter"],["Sandra “Puma” Jones","Vocals"],["Derek “Duckie” Simpson","Vocals; songwriter"]],
 echo:[],
 songs:["","","Written by Michael Rose and Duckie Simpson.","Written by Duckie Simpson.","","","Written by Michael Rose and Duckie Simpson.",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Red_(Black_Uhuru_album)">Wikipedia: Red (Black Uhuru album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Red_(Black_Uhuru_album)">Wikipedia: Red (Black Uhuru album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "thriller":{
 release:"November 1982",label:"Epic",
@@ -1309,7 +1332,7 @@ reception:"It spent a record 37 weeks at number one in the US and had become the
 collabs:[["Quincy Jones","Producer"],["Paul McCartney","Duet on “The Girl Is Mine”"],["Toto","Members played on the sessions"],["Bruce Swedien","Won a Grammy for the album"],["Dick Zimmerman","Cover photograph"]],
 echo:[],
 songs:["Builds to an African-inspired chant, often taken for Swahili but actually based on Duala. AllMusic called it the album’s freshest funk, and also its most claustrophobic track.","One of the album’s disco songs.","A duet with Paul McCartney about two friends arguing over a woman, ending in a rap. Critics doubted it as the first single, but it reached number two in the US.","The title track. Its video premiered on MTV and sent the album’s sales soaring, though AllMusic was less keen on the song itself.","The fastest song on the album at 138 beats per minute, and a US number one. Its video cast around 80 real members of rival Los Angeles gangs, and it won Record of the Year.","Seven weeks at number one in the US and Jackson’s best-selling solo single. Its video, with pavement tiles lighting up under his feet, was one of the first by a Black artist in regular rotation on MTV.","One of the album’s soft ballads, and another top 10 hit.","A disco song, and another top 10 single.","A ballad that closes the album."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Thriller_(album)">Wikipedia: Thriller (album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Thriller_(album)">Wikipedia: Thriller (album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "purple-rain":{
 release:"June 1984",label:"Warner Bros.",
@@ -1322,7 +1345,7 @@ reception:"It spent 24 straight weeks at number one in the US, and Prince joined
 collabs:[["The Revolution","Backing band"],["Wendy Melvoin","Guitar; helped write “Computer Blue”"],["Lisa Coleman","Keyboards; helped write “Computer Blue”"],["Doctor Fink","Keyboards; helped write “Computer Blue”"]],
 echo:[],
 songs:["The opener and Prince’s second US number one. The “De-elevator” in the lyrics is thought to stand for the Devil.","","","Grew out of a bass groove by keyboardist Doctor Fink, with Wendy Melvoin and Lisa Coleman helping to write it.","Its risqué lyrics drew complaints from Tipper Gore and helped lead to Parental Advisory stickers.","Prince’s first US number one, there for five weeks and top of Billboard’s year-end chart for 1984. TV executives thought his self-directed video too sexual.","Recorded live at First Avenue in 1983, and a US top 10 hit.","Dates back to 1981, and was also recorded live at First Avenue.","Recorded live at First Avenue, and a US top 10 hit. Prince explained the title as red blood in a blue sky at the end of the world, and being with the one you love as faith guides you through."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Purple_Rain_(album)">Wikipedia: Purple Rain (album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Purple_Rain_(album)">Wikipedia: Purple Rain (album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "like-a-prayer":{
 release:"March 1989",label:"Sire",
@@ -1335,7 +1358,7 @@ reception:"It topped the charts in 20 countries and sold more than 15 million co
 collabs:[["Patrick Leonard","Co-producer"],["Stephen Bray","Co-producer"],["Prince","Duet, co-writer and co-producer on “Love Song”"],["Herb Ritts","Cover photograph"]],
 echo:[],
 songs:["About a young woman so in love with God that he is almost the man in her life. A choir heightens its gospel feel, and it became her seventh US number one; Mary Lambert’s video showed stigmata and burning crosses.","One of two tributes to Sly and the Family Stone, about accepting nothing but the best for yourself. It reached number two in the US, and David Fincher’s video, inspired by Metropolis, was the most expensive ever made at the time.","A duet with Prince, who co-wrote and co-produced it.","","","Reached number two in the US.","","","Became a top-ten hit.","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Like_a_Prayer_(album)">Wikipedia: Like a Prayer (album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Like_a_Prayer_(album)">Wikipedia: Like a Prayer (album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "back-to-black":{
 release:"October 2006",label:"Island",
@@ -1348,7 +1371,7 @@ reception:"It sold 20 million copies and is the UK’s second best-selling album
 collabs:[["Mark Ronson","Producer"],["Salaam Remi","Producer"],["The Dap-Kings","Backing band"],["Tom Elmhirst","Mixing"],["Paul O’Duffy","Co-wrote “Wake Up Alone”"]],
 echo:[],
 songs:["Autobiographical: about refusing to go to rehab after talking it over with her father. It name-checks Ray Charles and Donny Hathaway, and won Record and Song of the Year at the Grammys.","Released as a single.","One of five songs recorded with Salaam Remi in Miami.","Another of the five Miami songs with Salaam Remi.","The title track, released as a single.","Released as a single.","Built on the chord progression of Marvin Gaye and Tammi Terrell’s “Ain’t No Mountain High Enough”, with Winehouse giving herself a stern talking-to. It was recorded with Salaam Remi in Miami.","Written with Paul O’Duffy; the first song from a month of sessions at his North London studio, and the only one to make the album.","Recorded with Salaam Remi in Miami.","","Recorded with Salaam Remi in Miami."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Back_to_Black">Wikipedia: Back to Black</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Back_to_Black">Wikipedia: Back to Black</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "teenage-dream":{
 release:"August 2010",label:"Capitol",
@@ -1361,7 +1384,7 @@ reception:"It was only the second album ever, after Michael Jackson’s Bad, to 
 collabs:[["Max Martin","Producer"],["Dr. Luke","Producer"],["Benny Blanco","Producer"],["Stargate","Producers"],["Snoop Dogg","Featured on “California Gurls”"]],
 echo:[],
 songs:["A throwback to Perry’s teenage years with a retro, disco-tinged sound. It spent two weeks at number one in the US.","Recalls a real night out in Santa Barbara: streaking in a park, dancing on tables. Another US number one.","The lead single, featuring Snoop Dogg, and a US number one.","A self-empowerment song mixing disco rock with violins and house, and another US number one.","A remix topped the US dance club chart in 2012.","Released early as a promotional single.","The sixth single, reaching number three in the US.","Another US number one.","","","","Released early as a promotional single."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Teenage_Dream_(album)">Wikipedia: Teenage Dream (album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Teenage_Dream_(album)">Wikipedia: Teenage Dream (album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "1989":{
 release:"October 2014",label:"Big Machine",
@@ -1374,7 +1397,7 @@ reception:"It spent 11 weeks at number one in the US and sold 14 million copies 
 collabs:[["Max Martin","Producer"],["Shellback","Producer"],["Jack Antonoff","Producer"],["Ryan Tedder","Producer"],["Imogen Heap","Producer"]],
 echo:[],
 songs:["About leaving past heartbreak behind in New York City, over pulsing synths and clap-like drum machines.","Satirises Swift’s public image as a woman who can’t keep a relationship going. A US number one.","Adds funk, 1970s disco and R&B to the synth-pop, and reached the US top ten.","About a fragile, anxious relationship; its bridge uses a snowmobile accident as a metaphor for how it ended.","","A US number one.","","A US number one.","A US top-ten hit.","","","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/1989_(album)">Wikipedia: 1989 (album)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/1989_(album)">Wikipedia: 1989 (album)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "future-nostalgia":{
 release:"March 2020",label:"Warner",
@@ -1387,7 +1410,7 @@ reception:"Critics acclaimed it, giving it a Metacritic score of 88. It topped t
 collabs:[["Jeff Bhasker","Producer"],["Ian Kirkpatrick","Producer"],["Stuart Price","Producer"],["Koz","Producer"],["Hugo Comte","Cover photograph"]],
 echo:[],
 songs:["A playful synth-pop and electro-funk opener about feminism and self-reflection, name-checking producer Jeff Bhasker and architect John Lautner.","The lead single, about moving on from an ex. It reached number two in both the UK and the US.","","An intense, high-energy song about a lustful relationship, and a UK top ten single.","A remix with DaBaby topped the US year-end chart for 2021.","","","","A UK top ten single.","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Future_Nostalgia">Wikipedia: Future Nostalgia</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Future_Nostalgia">Wikipedia: Future Nostalgia</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "highway-61-revisited":{
 release:"August 1965",label:"Columbia",
@@ -1400,7 +1423,7 @@ reception:"It reached number 3 in the US and number 4 in the UK and is counted a
 collabs:[["Al Kooper","Organ"],["Michael Bloomfield","Lead guitar"],["Harvey Brooks","Bass"],["Tom Wilson","Producer"],["Bob Johnston","Producer"]],
 echo:[],
 songs:["Released ahead of the album, it pairs electric guitar, organ and a snarling voice in a song of resentment rather than romance. Al Kooper, who had never played electric organ before, improvised its famous organ riff.","A fast two-chord blues driven by Michael Bloomfield’s guitar, parading characters from Belle Starr to Jack the Ripper and Ma Rainey through an absurd picture of America.","Dylan reworked it at the piano while the band took a lunch break, slowing it into what critic Sean Egan called a tender, sensual anthem.","A raucous up-tempo blues, partly based on Sleepy John Estes’ “Milk Cow Blues”.","Driven by Dylan’s piano against Al Kooper’s spooky organ, it looks at a media that can’t understand the singer or his work.","Close in spirit to “Like a Rolling Stone”, but with a touch of sympathy in place of mockery.","Opens with God telling Abraham to kill him a son; Abraham was also the name of Dylan’s father.","Six verses and no chorus, describing a nightmarish stay in Juárez, Mexico, before heading back to New York.","The 11-minute ballad that closes the album, and the only track without the rock band."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Highway_61_Revisited">Wikipedia: Highway 61 Revisited</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Highway_61_Revisited">Wikipedia: Highway 61 Revisited</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "sgt-pepper-s-lonely-hearts-club-band":{
 release:"May 1967",label:"Parlophone",
@@ -1413,7 +1436,7 @@ reception:"It spent 27 weeks at number one in the UK and 15 in the US, and in 19
 collabs:[["George Martin","Producer"],["Geoff Emerick","Engineer"],["Peter Blake","Cover design"],["Jann Haworth","Cover design"]],
 echo:[],
 songs:["Introduces the fictional band, and with it the idea behind the whole album.","Ringo Starr sings as the band’s fictional singer, Billy Shears, over the sound of screaming fans recorded at a Beatles concert at the Hollywood Bowl.","Many took the title as code for LSD, but John Lennon said it came from a drawing by his four-year-old son Julian. Its dreamlike mood owes something to Lewis Carroll’s Through the Looking-Glass.","During one session Lennon accidentally took LSD instead of an upper; George Martin, unaware, took him up to the roof for fresh air.","About McCartney letting his mind wander free of self-doubt. Its backing track was recorded at Regent Sound when EMI wasn’t available.","McCartney’s story of a young woman escaping her parents, inspired by a Daily Mail article about teenage runaways.","Lennon took the words from an 1843 poster for Pablo Fanque’s circus that he bought in an antique shop in Kent.","George Harrison insisted its message had nothing to do with pills or LSD.","A song aimed chiefly at parents, borrowing from English music hall and the style of George Formby.","Inspired by McCartney learning the American term for a female traffic warden: meter maid.","Lennon adapted its refrain from a Kellogg’s Corn Flakes TV jingle.","Added after road manager Neil Aspinall suggested the fictional band should reappear near the end. All four Beatles sing it.","The finale: Lennon’s verses, a separate middle section and two rising orchestral crescendos. One musicologist called it one of the most harrowing songs ever written."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Sgt._Pepper%27s_Lonely_Hearts_Club_Band">Wikipedia: Sgt. Pepper’s Lonely Hearts Club Band</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Sgt._Pepper%27s_Lonely_Hearts_Club_Band">Wikipedia: Sgt. Pepper’s Lonely Hearts Club Band</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "led-zeppelin-iv":{
 release:"November 1971",label:"Atlantic",
@@ -1426,7 +1449,7 @@ reception:"It reached number one in the UK and number two in the US, and is Led 
 collabs:[["Jimmy Page","Producer"],["Sandy Denny","Vocals on “The Battle of Evermore”"],["Ian Stewart","Piano on “Rock and Roll”"]],
 echo:[],
 songs:["Named after a dog that hung around Headley Grange. Page and John Paul Jones wrote the riff, and its a cappella section was influenced by Fleetwood Mac’s “Oh Well”.","Came out of a jam with Ian Stewart; John Bonham’s intro grew from Little Richard’s “Keep A-Knockin’”.","Written by Page on a mandolin borrowed from Jones. Sandy Denny duets with Robert Plant: the only female voice ever heard on a Led Zeppelin recording.","The band’s best-known recording. Page wrote most of the music, and Plant wrote the lyrics at Headley Grange about a woman who took everything without giving anything back.","Plant’s lyrics deal with clashes between students and police over drugs; the title comes from Tolkien’s The Hobbit.","Named for Bonham playing its drum pattern with four sticks at once. It took many takes to get right.","A quiet acoustic song about Californian earthquakes and searching for the perfect woman, inspired by Joni Mitchell.","A reworking of a 1929 blues by Memphis Minnie and Kansas Joe McCoy. Bonham’s huge opening drums were recorded in Headley Grange’s stairwell, with microphones hung above the stairs."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Led_Zeppelin_IV">Wikipedia: Led Zeppelin IV</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Led_Zeppelin_IV">Wikipedia: Led Zeppelin IV</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "the-dark-side-of-the-moon":{
 release:"March 1973",label:"Harvest / Capitol",
@@ -1439,7 +1462,7 @@ reception:"By 2013 it had sold over 45 million copies, making it the best-sellin
 collabs:[["Alan Parsons","Engineer"],["Clare Torry","Vocals on “The Great Gig in the Sky”"],["Dick Parry","Saxophone"],["Storm Thorgerson","Cover design"]],
 echo:[],
 songs:["An overture of cross-faded sounds from the rest of the album. Drummer Nick Mason received a rare solo writing credit for it.","Comes from an earlier piece by Roger Waters and Ron Geesin. With “Speak to Me”, it sets out life’s mundane routine under the constant threat of madness.","A synthesizer-driven instrumental set in an airport, evoking the stress of travel. An engineer running round the studio’s echo chamber is part of the sound.","Still a radio favourite decades later, played almost as often as “Money” on US radio.","Session singer Clare Torry, brought in by Alan Parsons, provides its wordless vocal.","Opens with a loop of clinking coins, tearing paper, a cash register and an adding machine. It reached number 13 in the US and became the band’s most successful track.","Built on “The Violent Sequence”, a piece Richard Wright wrote for the film Zabriskie Point. It deals with war, materialism and depression, with saxophone by Dick Parry.","About the illusion of choice in society.","About mental illness brought on by putting fame above the self; its line about the band playing different tunes reflects Syd Barrett’s breakdown.","The closing song, with female backing vocals."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/The_Dark_Side_of_the_Moon">Wikipedia: The Dark Side of the Moon</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/The_Dark_Side_of_the_Moon">Wikipedia: The Dark Side of the Moon</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "never-mind-the-bollocks":{
 release:"October 1977",label:"Virgin",
@@ -1452,7 +1475,7 @@ reception:"Despite store bans, it entered the UK chart at number one on 125,000 
 collabs:[["Chris Thomas","Producer"],["Bill Price","Producer"],["Glen Matlock","Co-writer of most songs"],["Sid Vicious","Bass on two tracks"],["Jamie Reid","Cover design"]],
 echo:[],
 songs:["Released as the band’s fourth single, it reached number eight in the UK.","","","Recorded with Sid Vicious, though the producers gave up on using his bass part. Matlock reportedly left the band partly over its lyrics.","","An early song that closed the band’s live sets in 1975.","The band’s first single, released by EMI in November 1976. The controversy that followed got them dropped from the label.","The last song finished for the album. Sid Vicious’s bass is on it, low in the mix under a second part by Steve Jones.","The first song the band ever wrote.","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Never_Mind_the_Bollocks,_Here%27s_the_Sex_Pistols">Wikipedia: Never Mind the Bollocks, Here’s the Sex Pistols</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Never_Mind_the_Bollocks,_Here%27s_the_Sex_Pistols">Wikipedia: Never Mind the Bollocks, Here’s the Sex Pistols</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "nevermind":{
 release:"September 1991",label:"DGC",
@@ -1465,7 +1488,7 @@ reception:"An unexpected smash, it reached number one in the US in January 1992 
 collabs:[["Butch Vig","Producer"],["Andy Wallace","Mixing"],["Dave Grohl","Drums"],["Krist Novoselic","Bass"]],
 echo:[],
 songs:["The lead single. It reached number 6 in the US and topped the critics’ polls for both single and video of the year.","A successful single, reaching number 28 in the UK.","The second single, reaching number 9 in the UK and number 32 in the US.","","Written before Cobain met Tobi Vail, then changed to reference her. It reached number 11 in the UK.","One of the album’s acoustic ballads, and the only recording kept from the 1990 Smart Studios sessions.","One of the album’s punk-influenced hard rock songs.","Its opening line quotes something Tobi Vail once said to Cobain.","","Originally called “Pay to Play”; another punk-influenced track.","","An acoustic ballad that closes the album."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Nevermind">Wikipedia: Nevermind</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Nevermind">Wikipedia: Nevermind</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "is-this-it":{
 release:"July 2001",label:"RCA / Rough Trade",
@@ -1478,7 +1501,7 @@ reception:"It reached number two in the UK and number 33 in the US, and critics 
 collabs:[["Gordon Raphael","Producer"],["Gil Norton","Early sessions, later scrapped"]],
 echo:[],
 songs:["The opener and one of the slowest songs: the Strokes’ attempt at a ballad, over a simple, metronomic drum line.","A rant about the oddness of modern life.","Named after the drug in Aldous Huxley’s Brave New World, about taking drugs to fit in. Its drums are processed to sound like a drum machine.","About a girl who has just reached the age of consent.","Mixes rockabilly with interlocking guitar lines; released as a single.","Driven by a staccato rhythm and peaking with a guitar solo.","A guitar-driven single that leans toward pop, with reggae-inspired rhythm guitar.","The first single, with drums processed to sound like a machine.","Opens with a yelp meant as a pastiche of Aerosmith. Removed from the US CD after September 11.","The album’s mellowest moment.","The only song on which guitarist Albert Hammond Jr. used the bridge pickup on his Stratocaster."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Is_This_It">Wikipedia: Is This It</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Is_This_It">Wikipedia: Is This It</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "it-takes-a-nation-of-millions-to-hold-us-back":{
 release:"June 1988",label:"Def Jam / Columbia",
@@ -1491,7 +1514,7 @@ reception:"It reached number 42 on the Billboard 200, went platinum in 1989 and 
 collabs:[["Hank Shocklee","Producer; led the Bomb Squad"],["The Bomb Squad","Production team"],["Eric Sadler","Bomb Squad musician"],["Rick Rubin","Producer"],["Flavor Flav","Drum machine on “Rebel Without a Pause”"]],
 echo:[],
 songs:["","Finished before the main sessions. A slip in the sampler left James Brown’s “Funky Drummer” kick playing on its own; Shocklee kept it, and Chuck D rewrote his rhyme to fit.","Another song completed before the main sessions began.","","","","","","","","","","","Shows off the faster tempo the group wanted, with screeching horns sampled from the J.B.’s. Flavor Flav played the beat on a drum machine for the full five minutes, and Chuck D wrote the lyrics in a single day.","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/It_Takes_a_Nation_of_Millions_to_Hold_Us_Back">Wikipedia: It Takes a Nation of Millions to Hold Us Back</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/It_Takes_a_Nation_of_Millions_to_Hold_Us_Back">Wikipedia: It Takes a Nation of Millions to Hold Us Back</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "3-feet-high-and-rising":{
 release:"February 1989",label:"Tommy Boy",
@@ -1504,7 +1527,7 @@ reception:"Critics loved it; Robert Christgau called it unlike any rap album any
 collabs:[["Prince Paul","Producer"],["Toby Mott","Cover design"]],
 echo:[],
 songs:["","A single, later used in the end credits of Spider-Man: No Way Home (2021) as a nod to its three Peter Parkers.","","","","","","","Released as a single.","","","","","","","","","Released as a single.","","Released as a single.","","","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/3_Feet_High_and_Rising">Wikipedia: 3 Feet High and Rising</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/3_Feet_High_and_Rising">Wikipedia: 3 Feet High and Rising</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "the-low-end-theory":{
 release:"September 1991",label:"Jive",
@@ -1517,7 +1540,7 @@ reception:"Critics and Jive executives doubted its sales at first, but the singl
 collabs:[["Ali Shaheed Muhammad","DJ, co-production"],["Skeff Anselm","Produced two songs"],["Ron Carter","Double bass"],["Leaders of the New School","Featured on “Scenario”"],["Busta Rhymes","Verse on “Scenario”"]],
 echo:[],
 songs:["","The first song on which Q-Tip layered two drum breaks at once, unusual at the time.","","","","Features Lord Jamar and Sadat X of Brand Nubian and Diamond D.","","","The lead single. Its line about record company people being shady is one of the most quoted in hip hop.","","A single. Pete Rock made the original beat, which Q-Tip recreated, crediting him in the outro.","","","Features Leaders of the New School; Busta Rhymes’s verse helped launch his solo career."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/The_Low_End_Theory">Wikipedia: The Low End Theory</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/The_Low_End_Theory">Wikipedia: The Low End Theory</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "the-chronic":{
 release:"December 1992",label:"Death Row / Interscope",
@@ -1530,7 +1553,7 @@ reception:"It reached number three on the Billboard 200, spent eight months in t
 collabs:[["Snoop Dogg","Featured throughout"],["Daz Dillinger","Rapper"],["Kurupt","Rapper"],["RBX","Rapper"]],
 echo:[],
 songs:[],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/The_Chronic">Wikipedia: The Chronic</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/The_Chronic">Wikipedia: The Chronic</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "enter-the-wu-tang-36-chambers":{
 release:"November 1993",label:"Loud / RCA",
@@ -1543,7 +1566,7 @@ reception:"Despite its raw, underground sound it reached number 41 on the Billbo
 collabs:[["RZA","Producer"],["Raekwon","Rapper"],["Inspectah Deck","Rapper"],["Ghostface Killah","Rapper"],["Method Man","Rapper"],["GZA","Rapper"]],
 echo:[],
 songs:["","","A solo track by GZA, one of only two songs on the album with a single rapper.","","The third single, featuring Ghostface Killah and Raekwon. It reached number 24 on the US rap chart.","","","The second single, featuring Raekwon and Inspectah Deck. It deals with poverty and the urge to make money by any means.","A solo showcase for Method Man, the album’s other single-rapper track.","One of the group’s first recordings: a battle rap with eight of the nine members, released independently in 1992.","Recorded alongside “Protect Ya Neck” as one of the group’s first tracks.",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Enter_the_Wu-Tang_(36_Chambers)">Wikipedia: Enter the Wu-Tang (36 Chambers)</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Enter_the_Wu-Tang_(36_Chambers)">Wikipedia: Enter the Wu-Tang (36 Chambers)</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "illmatic":{
 release:"April 1994",label:"Columbia",
@@ -1556,7 +1579,7 @@ reception:"It debuted at number 12 and sold slowly at first, but critics raved. 
 collabs:[["DJ Premier","Producer"],["Large Professor","Producer"],["Pete Rock","Producer"],["Q-Tip","Producer"],["AZ","Guest on “Life’s a Bitch”"],["Olu Dara","Cornet on “Life’s a Bitch”"]],
 echo:[],
 songs:["","","Features Brooklyn rapper AZ, samples the Gap Band, and fades out on a cornet solo by Nas’s father, Olu Dara. One critic called it possibly the saddest hip hop song ever recorded.","One critic said it finds optimism in the darkest corners of the city.","Nas’s debut single, first released on the soundtrack to the film Zebrahead. It earned him comparisons to Rakim.","Samples Reuben Wilson’s “We’re in Love”, adding ghostly harmonies.","","","","A boastful rap that opens with guitars and synths taken from a Michael Jackson song."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Illmatic">Wikipedia: Illmatic</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Illmatic">Wikipedia: Illmatic</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "to-pimp-a-butterfly":{
 release:"March 2015",label:"TDE / Aftermath / Interscope",
@@ -1569,7 +1592,7 @@ reception:"It debuted at number one in the US and the UK and won the Grammy for 
 collabs:[["Terrace Martin","Producer"],["Thundercat","Producer, bass"],["Flying Lotus","Producer"],["Pharrell Williams","Producer"],["Sounwave","Producer"],["Rapsody","Featured on “Complexion”"],["James Fauntleroy","Featured on “How Much a Dollar Cost”"]],
 echo:[],
 songs:["","","About the history of negative stereotypes Black Americans have had to face; Lamar also takes aim at rappers who use ghostwriters. It borrows from James Brown and Michael Jackson.","","","","Moves from spoken word into jazz horns and skittering drums. It became a rallying cry for the Black Lives Matter movement and won Grammys for Best Rap Performance and Best Rap Song.","","","","Features singer James Fauntleroy, with backing vocals and scratches from Pete Rock.","Features rapper Rapsody, invited at Lamar’s request.","","","The lead single and a US top 40 hit.","The 12-minute closer, written while Lamar was on tour with Kanye West."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/To_Pimp_a_Butterfly">Wikipedia: To Pimp a Butterfly</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/To_Pimp_a_Butterfly">Wikipedia: To Pimp a Butterfly</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "king-of-the-delta-blues-singers":{
 release:"1961",label:"Columbia",
@@ -1582,7 +1605,7 @@ reception:"It didn’t chart, but Johnson’s reputation grew, and when it reach
 collabs:[["John Hammond","Pushed for the album"],["Don Law","Original producer and compiler"],["Frank Driggs","Reissue producer"],["Vincent Liebler","Original recording engineer"]],
 echo:[["Bringing It All Back Home","Bob Dylan"]],
 songs:["Recorded 27 November 1936. An alternate take, released for the first time on this album.","Recorded 23 November 1936 and issued on Vocalion in 1937; Johnson’s regional hit.","Recorded 23 November 1936. An alternate take, first released here.","Recorded 27 November 1936 and issued on Vocalion in 1937.","Recorded 27 November 1936 and issued on Vocalion in 1937.","Recorded 26 November 1936 and issued on Vocalion in 1937.","Recorded 23 November 1936 and issued on Vocalion in 1937. This LP uses the second take; the 1970 follow-up used the first.","Recorded 27 November 1936; unreleased until this album.","Recorded 27 November 1936 and issued on Vocalion in 1939.","Recorded 23 November 1936; unreleased until this album.","Recorded 23 November 1936. An alternate take, first released here.","Recorded 19 June 1937 and issued on Vocalion in 1937.","Recorded 20 June 1937; unreleased until this album.","Recorded 20 June 1937. An alternate take, first released here.","Recorded 20 June 1937. An alternate take, first released here.","Recorded 20 June 1937 and issued on Vocalion in 1937."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/King_of_the_Delta_Blues_Singers">Wikipedia: King of the Delta Blues Singers</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/King_of_the_Delta_Blues_Singers">Wikipedia: King of the Delta Blues Singers</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "live-at-the-regal":{
 release:"1965",label:"ABC",
@@ -1595,7 +1618,7 @@ reception:"It is widely hailed as one of the greatest blues albums ever recorded
 collabs:[["Johnny Pate","Producer"],["Duke Jethro","Piano"],["Leo Lauchie","Bass"],["Kenneth Sands","Trumpet"],["Johnny Board","Tenor saxophone"],["Bobby Forte","Tenor saxophone"],["Sonny Freeman","Drums"]],
 echo:[],
 songs:["Written by Memphis Slim.","Written by Riley King (B.B. King) and Jules Taub.","Written by John Lee Hooker.","Written by Jane Feather.","Written by King and Jules Taub.","Written by Joe Josea and Maxwell Davis.","Written by Davis Plumber and Jules Taub.","Written by King.","Written by King and Joe Josea.","Written by Charlie Singleton."],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Live_at_the_Regal">Wikipedia: Live at the Regal</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Live_at_the_Regal">Wikipedia: Live at the Regal</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "hoodoo-man-blues":{
 release:"November 1965",label:"Delmark",
@@ -1608,7 +1631,7 @@ reception:"It became Delmark’s best-seller, proved that Chicago blues could be
 collabs:[["Buddy Guy","Guitar, credited as “Friendly Chap”"],["Bob Koester","Producer"]],
 echo:[],
 songs:["Written by Junior Wells.","Written by Wells.","A traditional song.","A song by Big Mama Thornton.","Written by Wells and Buddy Guy.","","Wells had cut it on a 78 years before, but radio staff threw that record on the floor and stomped on it. He nearly left it off this album until Koester encouraged him.","","","","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Hoodoo_Man_Blues">Wikipedia: Hoodoo Man Blues</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Hoodoo_Man_Blues">Wikipedia: Hoodoo Man Blues</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "blues-breakers-with-eric-clapton":{
 release:"July 1966",label:"Decca",
@@ -1621,7 +1644,7 @@ reception:"It sold well and critics were largely positive. Rolling Stone ranked 
 collabs:[["Eric Clapton","Guitar, vocals"],["John McVie","Bass"],["Hughie Flint","Drums"],["Mike Vernon","Producer"],["David Wedgbury","Cover photograph"]],
 echo:[],
 songs:["","","","","","","Released as a single in 1966.","","","Clapton’s first recorded lead vocal.","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Blues_Breakers_with_Eric_Clapton">Wikipedia: Blues Breakers with Eric Clapton</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Blues_Breakers_with_Eric_Clapton">Wikipedia: Blues Breakers with Eric Clapton</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "born-under-a-bad-sign":{
 release:"August 1967",label:"Stax",
@@ -1634,7 +1657,7 @@ reception:"It never charted, but three of its songs reached the R&B singles char
 collabs:[["Booker T. & the M.G.’s","House band"],["The Memphis Horns","Horns"],["Jim Stewart","Credited producer"],["Steve Cropper","Ran the sessions"],["Al Jackson Jr.","Ran the sessions"]],
 echo:[["Strange Brew","Cream"],["Born Under a Bad Sign","Cream"]],
 songs:["Written by William Bell and Booker T. Jones, who wanted a song about astrology, around an unusual ten-bar guitar line. Rob Bowman called it one of the most intense blues recordings of the modern era. It reached the R&B singles chart.","Reached the R&B singles chart in 1967.","","Eric Clapton copied its guitar solo for Cream’s “Strange Brew”.","","","","","Reached the R&B singles chart in 1966.","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Born_Under_a_Bad_Sign">Wikipedia: Born Under a Bad Sign</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Born_Under_a_Bad_Sign">Wikipedia: Born Under a Bad Sign</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "electric-mud":{
 release:"October 1968",label:"Cadet",
@@ -1647,7 +1670,7 @@ reception:"It sold 150,000 copies in six weeks and was Waters’s first album on
 collabs:[["Marshall Chess","Producer"],["Charles Stepney","Producer"],["Gene Barge","Producer; concert harp"],["Pete Cosey","Guitar"],["Phil Upchurch","Guitar"],["Rotary Connection","Members played on it"]],
 echo:[],
 songs:["","Brings in free jazz, with Gene Barge playing concert harp.","A cover of the Rolling Stones’ 1967 single, sung in a gospel-soul style with a heavy nod to Cream’s “Sunshine of Your Love”.","Borrows from the Temptations’ “My Girl”.","","","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Electric_Mud">Wikipedia: Electric Mud</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Electric_Mud">Wikipedia: Electric Mud</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 },
 "texas-flood":{
 release:"June 1983",label:"Epic",
@@ -1660,7 +1683,7 @@ reception:"Critics praised its deep blues sound and Vaughan’s songwriting, and
 collabs:[["Tommy Shannon","Bass"],["Richard Mullen","Engineer and co-producer"],["Jackson Browne","Lent his studio"],["John Hammond","Got the band signed"]],
 echo:[],
 songs:["The first single; its video got regular MTV play in 1983.","The second single.","A cover of Larry Davis’s 1958 blues, which gave the album its name.","","","","","","",""],
-src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Texas_Flood">Wikipedia: Texas Flood</a>, available under CC BY-SA 4.0. Cover art from Spotify.'
+src:'Text adapted from <a href="https://en.wikipedia.org/wiki/Texas_Flood">Wikipedia: Texas Flood</a>, available under CC BY-SA 4.0. Cover art from various internet sources.'
 }};
 /* Cover art for albums with no written entry yet: the file is assets/covers/<album-slug>.jpg. Written entries set their own cover path. */
 var COV=[];
@@ -2199,7 +2222,7 @@ function treeNode(t,d){
   return '<li><span class="gn"><button class="tag" type="button" '+(hit?'data-go="'+esc(hit)+'"':'data-msg="'+esc(t.n)+' has no page in this prototype yet."')+'>'+esc(t.n)+'</button><small>'+GLV[Math.min(d,2)]+'</small></span>'+(t.c?'<ul>'+t.c.map(function(c){return treeNode(c,d+1)}).join("")+'</ul>':'')+'</li>';
 }
 function genreTree(t){return '<h2 class="sec">Genres</h2><ul class="gtree" aria-label="Genre hierarchy">'+[].concat(t).map(function(r){return treeNode(r,0)}).join("")+'</ul>'}
-function coverDiv(a,x){var cv=coverOf(slug(a.title));return '<div class="acover" role="img" aria-label="Cover art for '+esc(a.title)+'" style="'+gray(2,8)+'"><span>Cover art from Spotify</span>'+(cv?'<img src="'+esc(cv)+'" alt="" onerror="this.remove()">':'')+'</div>'}
+function coverDiv(a,x){var cv=coverOf(slug(a.title));return '<div class="acover" role="img" aria-label="Cover art for '+esc(a.title)+'" style="'+gray(2,8)+'"><span>Cover art</span>'+(cv?'<img src="'+esc(cv)+'" alt="" onerror="this.remove()">':'')+'</div>'}
 function goDoor(d){return '<button type="button" class="'+(d.side?'side':'')+'" data-go="'+esc(d.go)+'"><span><b>'+esc(d.t)+'</b><small>'+esc(d.s)+'</small></span><i>'+(d.side?'Sideways':'Deeper')+'</i></button>'}
 function albumHTML(a){
   var k=slug(a.title),x=X[k],h;
@@ -2220,7 +2243,7 @@ function albumHTML(a){
     h+='<p class="lede muted" style="margin-top:40px">The tracklist, story and credits for this '+esc(a.kind.toLowerCase())+' are not written yet. Blocks with no content stay hidden. Every album on the Home page has a written page.</p>';
   }
   h+='<div class="abot"><h2 class="sec">More in '+esc(a.genre)+'</h2>'+(GP[a.genre]?'<p class="lede" style="margin-bottom:18px">'+esc(GP[a.genre].lede.split(". ")[0])+'.</p>':'')+'<div class="dl"><button type="button" class="side" data-go="'+esc(a.genre)+'"><span><b>'+esc(a.genre)+'</b><small>Genre page</small></span><i>Sideways</i></button></div></div>';
-  h+='<footer class="foot">'+(x?x.src:'Cover art from Spotify. Text from Wikipedia, CC BY-SA 4.0.')+'</footer>';
+  h+='<footer class="foot">'+(x?x.src:'Cover art and artist images from various internet sources. Text from Wikipedia, CC BY-SA 4.0.')+'</footer>';
   return h;
 }
 /* Song page: one step below its album, so L 02 from a home-column album and L 03 via a genre page. */
@@ -2251,7 +2274,7 @@ function artistHTML(id){
   if(al.length)h+='<h2 class="sec">Albums in MuDis</h2><div class="dl">'+al.map(function(k){return goDoor({t:ALB[k].title,s:ALB[k].kind+" · "+ALB[k].year,go:k})}).join("")+'</div>';
   var co=Object.keys(CO).filter(function(c){return slug(CO[c].who)===id||slug(CO[c].with)===id});
   if(co.length)h+='<h2 class="sec">Collaborations</h2><div class="dl">'+co.map(function(c){return goDoor({t:CO[c].who+" × "+CO[c].with,s:"On "+ALB[CO[c].alb].title,go:c,side:true})}).join("")+'</div>';
-  h+='</aside></div><footer class="foot">'+r.src+'</footer>';
+  h+='</aside></div><footer class="foot">'+r.src+(r.pic&&r.src.indexOf("Photo:")<0?" Artist images from various internet sources.":"")+'</footer>';
   return h;
 }
 /* Record label pages. Facts checked against Wikipedia: Apollo Records (Belgium) and R&S Records. Wikipedia gives no founding year for Apollo, so none is shown. */
@@ -2453,7 +2476,8 @@ function mapHTML(){
   +'<p class="mhint">Drag to pan · Ctrl or ⌘ + scroll to zoom · Click a page to open it</p>'
   +'<div class="mzoom"><button type="button" data-z="out" aria-label="Zoom out">−</button><output id="mzv">100%</output><button type="button" data-z="in" aria-label="Zoom in">+</button><hr><button type="button" data-z="fit">Fit</button><button type="button" data-z="you">You</button></div></div>'
   +'<div class="mfoot"><span>Your trail</span><span>'+trail.map(function(p){return esc(p.name)}).join(" → ")+'</span></div>'
-  +'<div class="macts">'+[["mShare","Share map"," main"],["mDig","Keep digging",""],["mReset","Start over",""]].map(function(b){var im=b[2]?"key-orange-long":"key-long";return '<button type="button" class="key kl mk'+b[2]+'" id="'+b[0]+'"><img class="ku" src="assets/buttons/'+im+'-up.png" alt=""><img class="kd" src="assets/buttons/'+im+'-down.png" alt=""><span class="kc">'+b[1]+'</span></button>'}).join("")+'</div>';
+  +'<div class="macts">'+[["mShare","Share map"," main"],["mDig","Keep digging",""],["mReset","Start over",""]].map(function(b){var im=b[2]?"key-orange-long":"key-long";return '<button type="button" class="key kl mk'+b[2]+'" id="'+b[0]+'"><img class="ku" src="assets/buttons/'+im+'-up.png" alt=""><img class="kd" src="assets/buttons/'+im+'-down.png" alt=""><span class="kc">'+b[1]+'</span></button>'}).join("")+'</div>'
+  +notesHTML();
 }
 function mapSet(){
   var w=document.getElementById("mworld");if(!w)return;
@@ -2486,6 +2510,7 @@ function mapWire(){
     if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();
     var r=v.getBoundingClientRect();mapZoom(Math.exp(-e.deltaY*.0025),e.clientX-r.left,e.clientY-r.top);
   },{passive:false});
+  mp.querySelectorAll(".mnote").forEach(function(b){b.onclick=function(){openNote(b.dataset.note)}});
   document.getElementById("mShare").onclick=shareMap;
   document.getElementById("mDig").onclick=closeMap;
   document.getElementById("mReset").onclick=startOver;
@@ -2515,10 +2540,58 @@ function startOver(){T={};tOrder=0;seen={};sideways=0;trail=[];tkeys=[];hist=[];
 function noteKey(){return "mudis-notes:"+cur.id}
 function hasNote(id){try{return !!(localStorage.getItem("mudis-notes:"+id)||"").trim()}catch(e){return false}}
 var notesNext=false;
-function route(){
-  var s=decodeURIComponent(location.hash.slice(1)),g=names.filter(function(n){return slug(n)===s})[0];
+/* Note dates, kept next to each note in this browser as "written|last edited" (times in ms).
+   Notes from before dates were saved have none; once edited they get an "edited" date only. */
+var ND="mudis-notes-date:";
+function noteDates(id){var d="";try{d=localStorage.getItem(ND+id)||""}catch(e){}d=d.split("|");return {w:+d[0]||0,e:+d[1]||0}}
+function saveNote(){
+  try{
+    var id=cur.id,v=nts.value,had=hasNote(id),d=noteDates(id),now=Date.now();
+    if(!v.trim()){localStorage.removeItem(noteKey());localStorage.removeItem(ND+id)}
+    else{localStorage.setItem(noteKey(),v);localStorage.setItem(ND+id,(had?d.w||"":now)+"|"+now)}
+  }catch(e){}
+  showNoteDate();
+}
+function whenText(t){
+  var d=new Date(t);
+  return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+", "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).toLowerCase();
+}
+/* "Edited" gets its own line, once a note is changed more than 10 minutes after it was started. Undated notes show nothing. */
+function dateText(id){
+  var d=noteDates(id),l=[];
+  if(d.w)l.push("Written "+whenText(d.w));
+  if(d.e&&d.e-d.w>6e5)l.push("Edited "+whenText(d.e));
+  return l.join("\n");
+}
+function showNoteDate(){document.getElementById("ntDate").textContent=hasNote(cur.id)?dateText(cur.id):""}
+/* Every saved note whose page still exists, last touched first; undated ones at the end */
+function allNotes(){
+  var out=[],pre="mudis-notes:";
+  try{for(var i=0;i<localStorage.length;i++){
+    var k=localStorage.key(i);if(k.indexOf(pre)!==0)continue;
+    var id=k.slice(pre.length),p=pageFor(id),d=noteDates(id);
+    if(p.id===id&&hasNote(id))out.push({p:p,text:localStorage.getItem(k).trim(),t:d.e||d.w});
+  }}catch(e){}
+  return out.sort(function(a,b){return b.t-a.t||(a.p.name<b.p.name?-1:1)});
+}
+function notesHTML(){
+  var l=allNotes();
+  return '<section class="mnotes" aria-labelledby="mnotesH"><h2 id="mnotesH">Your notes'+(l.length?'<span>'+l.length+'</span>':'')+'</h2>'
+  +(l.length?'<ul>'+l.map(function(n){return '<li><button type="button" class="mnote" data-note="'+esc(n.p.id)+'"><small>'+VIEWN[n.p.view]+(n.p.view==="song"?' · '+esc(ALB[n.p.alb].title):'')+'</small><b>'+esc(n.p.name)+'</b><span class="mnt">'+esc(n.text)+'</span><small class="mnd">'+dateText(n.p.id)+'</small></button></li>'}).join("")+'</ul>'
+  :'<p>Nothing here yet. Press “Note it” on any page and what you write will be kept here.</p>')+'</section>';
+}
+/* Opens the note's page with Notes open: at its place on the trail if it's there, otherwise as a new step */
+function openNote(id){
+  var k=T[pathKey()].page.id===id?pathKey():Object.keys(T).filter(function(k){return T[k].page.id===id}).pop();
+  notesNext=true;if(k)openNode(k);else go(id);
+}
+function pageFor(s){
+  var g=names.filter(function(n){return slug(n)===s})[0];
   var m=s.match(/^(.+)\/(\d+)$/),sx=m&&X[m[1]],tn=m?+m[2]:0;
-  var page=g?{id:slug(g),view:"genre",name:g}:sx&&tn>=1&&tn<=sx.tracks.length?{id:s,view:"song",name:sx.tracks[tn-1][0],alb:m[1],n:tn}:ALB[s]?{id:s,view:"album",name:ALB[s].title}:AR[s]?{id:s,view:"artist",name:AR[s].name}:LB[s]?{id:s,view:"label",name:LB[s].name}:CO[s]?{id:s,view:"collab",name:CO[s].who+" × "+CO[s].with}:{id:"home",view:"home",name:"Home"};
+  return g?{id:slug(g),view:"genre",name:g}:sx&&tn>=1&&tn<=sx.tracks.length?{id:s,view:"song",name:sx.tracks[tn-1][0],alb:m[1],n:tn}:ALB[s]?{id:s,view:"album",name:ALB[s].title}:AR[s]?{id:s,view:"artist",name:AR[s].name}:LB[s]?{id:s,view:"label",name:LB[s].name}:CO[s]?{id:s,view:"collab",name:CO[s].who+" × "+CO[s].with}:{id:"home",view:"home",name:"Home"};
+}
+function route(){
+  var page=pageFor(decodeURIComponent(location.hash.slice(1)));
   var side=pendingSide;pendingSide=false;
   if(!trail.length)stepDeeper({id:"home",view:"home",name:"Home"});
   if(trail.length===1&&page.view==="song")stepDeeper({id:page.alb,view:"album",name:ALB[page.alb].title});
@@ -2544,6 +2617,7 @@ function route(){
   document.title=(page.view!=="home"?page.name+" · ":"")+"MuDis";
   document.getElementById("ntWhere").textContent="Notes attach to the page you’re on ("+page.name+"), so they’re waiting when you come back.";
   nts.value="";try{nts.value=localStorage.getItem(noteKey())||""}catch(e){}
+  showNoteDate();
   closeAll();window.scrollTo(0,0);if(page.view==="home")prog();
   if(notesNext){notesNext=false;nt.classList.add("open");nb.setAttribute("aria-expanded","true")}
 }
@@ -2770,7 +2844,7 @@ document.getElementById("album").addEventListener("click",function(e){
   if(b.dataset.pl==="play")playerToggle();else playerStep(b.dataset.pl==="next"?1:-1);
 });
 function go(id){var h=id==="home"?"home":id.indexOf("/")>0?id:slug(id);if(location.hash.slice(1)===h)route();else location.hash=h}
-nts.addEventListener("input",function(){try{localStorage.setItem(noteKey(),nts.value)}catch(e){}});
+nts.addEventListener("input",saveNote);
 window.addEventListener("hashchange",route);
 
 /* Clicks, search, toast */
@@ -2865,9 +2939,7 @@ function discLayout(){
   L={W:W,H:H,D:D,r:r,S:S,Ls:Ls,xc1:xc1,xc2:xc2,a:a,xEnd:xEnd,rest:W-r,camMax:xEnd-(W-r)};
   dwrap.style.width=dwrap.style.height=D+"px";
   sleeve.style.width=sleeve.style.height=S+"px";
-  document.getElementById("lbl").style.fontSize=Math.round(D*.072)+"px";
   document.getElementById("sw").style.fontSize=Math.round(S*.07)+"px";
-  document.getElementById("sm").style.fontSize=Math.round(S*.16)+"px";
 }
 /* Rolling: no turn while the record is still in the sleeve, easing into a true roll as it clears the edge */
 function discRot(x){var a=L.a,b=L.xc2,d;if(x<=a)d=0;else if(x<b)d=(x-a)*(x-a)/(2*(b-a));else d=(b-a)/2+(x-b);return d/L.r*180/Math.PI}
